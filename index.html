@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LessonObserver">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-version" content="2026-12-13.6">
+<meta name="app-version" content="2026-12-13.7">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
@@ -33,8 +33,13 @@
   --dur:.16s; --accent:#6A6A66;
   --cc:#6A6A66; --wrap:1100px; --navh:calc(52px + env(safe-area-inset-bottom)); --dockh:0px;
 }
+/* Helligkeit: data-theme="light" | "dark" | "system" (Einstellungen › Bedienung) */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--surface:#181818;--surface2:#1F1F1E;--ink:#ECECEA;--muted:#9C9C97;--line:#2A2A28;--line2:#3D3D3A;
+        --line3:#676764;
+        --r2:#4FAE85;--r1:#86B873;--r0:#9A9EA5;--rm1:#D9954F;--rm2:#D9695E;--on-r:#121212;--danger:#F2766E;--joker:#E6B43E;--joker-soft:#3A2F09;--warn:#E6B43E;--warn-soft:#33290D}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#121212;--surface:#181818;--surface2:#1F1F1E;--ink:#ECECEA;--muted:#9C9C97;--line:#2A2A28;--line2:#3D3D3A;
+  :root:not([data-theme=light]){--bg:#121212;--surface:#181818;--surface2:#1F1F1E;--ink:#ECECEA;--muted:#9C9C97;--line:#2A2A28;--line2:#3D3D3A;
         --line3:#676764;
         --r2:#4FAE85;--r1:#86B873;--r0:#9A9EA5;--rm1:#D9954F;--rm2:#D9695E;--on-r:#121212;--danger:#F2766E;--joker:#E6B43E;--joker-soft:#3A2F09;--warn:#E6B43E;--warn-soft:#33290D}
 }
@@ -675,6 +680,14 @@ details.box summary{font-size:var(--fs-m);font-weight:var(--fw-m);letter-spacing
   /* Sitzplan: breitere Pläne passen ohne seitliches Scrollen */
   .pgrid{min-width:calc(var(--nc)*40px)}
 }
+
+/* Strichliste: Hinweis Tippen/Halten, Rückmeldung beim Halten */
+.nthelp p{margin:0;font-size:var(--fs-s);line-height:1.35;color:var(--muted)}
+.nthelp p b{color:var(--ink)}
+.nc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background-color .15s,transform .15s}
+.nc.hold{transform:scale(.9);background:var(--surface2)}
+.nc.minus{background:var(--rm2);color:#fff}
+@media (prefers-reduced-motion:reduce){.nc{transition:none}.nc.hold{transform:none}}
 </style>
 </head>
 <body>
@@ -698,7 +711,7 @@ var PAL=['#2F5FD0','#0E7C70','#2E7D32','#B45309','#C62828','#7C3AED','#C2185B','
 var ccol=function(c){return (c&&c.color)||PAL[0];};
 /* Kursfarbe als Akzent nur für Linien und Flächen; zu schwacher Kontrast zum Hintergrund fällt auf die Textfarbe zurück */
 function lum(h){var m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return null;return [0,2,4].map(function(i){var v=parseInt(m[1].substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}).reduce(function(s,v,i){return s+v*[0.2126,0.7152,0.0722][i];},0);}
-function accentFor(col){var a=lum(col);if(a==null)return 'var(--ink)';var dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,b=dark?lum('#121212'):1;var r=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);return r>=3?col:'var(--ink)';}
+function accentFor(col){var a=lum(col);if(a==null)return 'var(--ink)';var dark=themeDark(),b=dark?lum('#121212'):1;var r=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);return r>=3?col:'var(--ink)';}
 var RATINGS=[
   {k:'r2', v:2,  sym:'++', name:'sehr gut'},
   {k:'r1', v:1,  sym:'+',  name:'gut'},
@@ -766,6 +779,7 @@ function normalize(s){
   if(!s.settings.compact){s.settings.compact=1;s.settings.cols=3;}
   if(['kompakt','standard','detail'].indexOf(s.settings.density)<0)s.settings.density=s.settings.cols===3?'kompakt':'standard';
   if(!s.settings.uiV2){s.settings.uiV2=1;s.settings.firstOnly=true;}
+  if(['light','dark','system'].indexOf(s.settings.theme)<0)s.settings.theme='system';
   s.courses.forEach(function(c,i){
     c.color=c.color||PAL[i%PAL.length];
     c.students=Array.isArray(c.students)?c.students:[];
@@ -1549,7 +1563,7 @@ function coursesHTML(){
 function moreMenu(){
   var s=state.settings,n=state.courses.filter(function(c){return !c.archived;}).length;
   var sub={courses:n+(n===1?' Kurs':' Kurse'),
-    display:'Verhalten, Vibration, Kursdurchschnitt',
+    display:'Helligkeit, Verhalten, Vibration, Kursdurchschnitt',
     joker:s.jokerReasons.filter(Boolean).length+' Gründe · '+s.tags.length+' Marker',
     terms:'1. und 2. Halbjahr',data:backupText(),
     app:isStandalone()?'Als App installiert':'Installation und Hinweise'};
@@ -1559,7 +1573,10 @@ function moreSub(m){
   var s=state.settings,tm=terms(),html='';
   if(m==='courses')return coursesHTML();
   if(m==='display'){
-    html+='<p class="hint" style="margin-bottom:12px">Namen, Kacheln, Sortierung und Liste/Sitzplan stellst du im Unterricht über ⋯ oben rechts ein.</p>'+
+    var th=s.theme||'system';
+    html+='<div class="sect"><h3>Helligkeit</h3><div class="seg" role="group" aria-label="Helligkeit">'+[['light','Hell'],['dark','Dunkel'],['system','System']].map(function(o){return '<button data-act="setTheme" data-t="'+o[0]+'" aria-pressed="'+(th===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>'+
+      '<p class="hint" style="margin-top:8px">„System“ folgt der Einstellung des Handys (z. B. abends dunkel).</p></div>'+
+      '<p class="hint" style="margin-bottom:12px">Namen, Kacheln, Sortierung und Liste/Sitzplan stellst du im Unterricht über ⋯ oben rechts ein.</p>'+
       '<div class="sect"><h3>Verhalten</h3><div class="list">'+
       swRow('closeAfter','Fenster nach einer Aktion schließen','Schnellster Ablauf: Kachel, Bewertung, fertig.',s.closeAfter)+
       (navigator.vibrate?swRow('haptics','Vibration beim Stempeln','Kurzes Feedback, keine Töne.',s.haptics!==false):'')+
@@ -1625,7 +1642,20 @@ function renderMain(){
   if(ui.tab==='more'&&ui.more==='data')snapListHTML();
   if(ui.tab==='class'){comboRender('class');if(ui.focusCombo){var ci=$('.cin[data-ctx="class"]');if(ci&&ci.offsetParent)ci.focus();ui.focusCombo=false;}}
 }
-function render(){renderHeader();renderNav();renderMain();renderDock();fitPlan();}
+/* Helligkeit anwenden: Attribut am <html>, Browser-Leiste und Formularfarben */
+var mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function themeDark(){var th=state&&state.settings&&state.settings.theme;return th==='dark'||(th!=='light'&&!!(mqDark&&mqDark.matches));}
+function applyTheme(){
+  var th=(state&&state.settings&&state.settings.theme)||'system',r=document.documentElement;
+  if(r.getAttribute('data-theme')!==th)r.setAttribute('data-theme',th);
+  var cs=document.querySelector('meta[name=color-scheme]');if(cs)cs.setAttribute('content',th==='system'?'light dark':th);
+  Array.prototype.forEach.call(document.querySelectorAll('meta[name=theme-color]'),function(mt){
+    var lightMeta=/light/.test(mt.getAttribute('media')||'');
+    mt.setAttribute('content',th==='system'?(lightMeta?'#FFFFFF':'#121212'):(th==='dark'?'#121212':'#FFFFFF'));
+  });
+}
+if(mqDark){var onDark=function(){if(state&&(state.settings.theme||'system')==='system')render();};if(mqDark.addEventListener)mqDark.addEventListener('change',onDark);else if(mqDark.addListener)mqDark.addListener(onDark);}
+function render(){applyTheme();renderHeader();renderNav();renderMain();renderDock();fitPlan();}
 /* Sitzplan: Platzhöhe aus der freien Bildschirmhöhe – Reihen füllen den Raum zwischen Kopf und Knopfreihe (56–150 px).
    Abgezogen: Tafel, Abstände, Knopfreihe, Navigation und eine kleine Ablage (falls vorhanden). */
 function fitPlan(){
@@ -2197,12 +2227,12 @@ function nachtragView(){
      (courses.length>1?'<label class="fld"><span>Kurs</span><select data-bind="ntCourse">'+courses.map(function(x){return '<option value="'+x.id+'"'+(x.id===o.cid?' selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select></label>':'')+
      '<label class="fld"><span>Datum (leer = ohne)</span><input class="inp" type="date" data-bind="ntDate" value="'+esc(o.date)+'" style="width:146px;padding:7px 8px"></label>'+
      (mob?'<div class="ntrow2">':'')+
-     '<div class="fld"><span>Tippen zählt</span><div class="seg" role="group"><button data-act="ntMode" data-m="plus" aria-pressed="'+(!o.minus)+'" style="min-width:48px">+1</button><button data-act="ntMode" data-m="minus" aria-pressed="'+o.minus+'" style="min-width:48px">−1</button></div></div>'+
+     '<div class="fld nthelp"><span>Zählen</span><p>Tippen <b>+1</b><br>Halten <b>−1</b></p></div>'+
      (grp!=='all'?'<div class="fld"><span>Spalten</span><div class="seg" role="group"><button data-act="ntGrp" data-g="r" aria-pressed="'+(grp==='r')+'">Wertung<small id="ntgr">'+(grpN('r')||'')+'</small></button><button data-act="ntGrp" data-g="m" aria-pressed="'+(grp==='m')+'">Marker<small id="ntgm">'+(grpN('m')||'')+'</small></button></div></div>':'')+
      '<div class="fld"><span>&nbsp;</span><button class="btn sm" data-act="ntReset"'+(mob?' aria-label="Zurücksetzen" title="Zurücksetzen"':'')+'>'+(mob?'Leeren':'Zurücksetzen')+'</button></div>'+
      (mob?'</div>':'')+
    '</div>'+
-   '<div class="ntsel">'+comboHTML('nt')+'<div class="ntap"><span class="muted" style="font-size:var(--fs-s)">Für Auswahl:</span>'+cols.map(function(col){return '<button class="nap" data-act="ntApply" data-k="'+esc(col.k)+'" title="'+esc(col.name)+' (Rechtsklick −1)" aria-label="'+esc(col.name)+' für Auswahl"><i class="chip '+col.c+'">'+esc(col.l)+'</i></button>';}).join('')+'<span class="kbd muted" style="font-size:var(--fs-s)">Linksklick +1 · Rechtsklick −1</span></div></div>'+
+   '<div class="ntsel">'+comboHTML('nt')+'<div class="ntap"><span class="muted" style="font-size:var(--fs-s)">Für Auswahl:</span>'+cols.map(function(col){return '<button class="nap" data-act="ntApply" data-k="'+esc(col.k)+'" title="'+esc(col.name)+' (Rechtsklick −1)" aria-label="'+esc(col.name)+' für Auswahl"><i class="chip '+col.c+'">'+esc(col.l)+'</i></button>';}).join('')+'<span class="kbd muted" style="font-size:var(--fs-s)">Klick +1 · Rechtsklick −1</span></div></div>'+
    '<div class="ntw"><table class="nt"><thead><tr><th>Name</th>'+cols.map(function(col){return '<th title="'+esc(col.name)+'"><i class="chip '+col.c+'">'+esc(col.l)+'</i></th>';}).join('')+'</tr></thead><tbody>'+
    sts.map(function(s){
      var m=o.counts[s.id]||{};
@@ -2691,8 +2721,9 @@ var A={
   /* Nachtragen */
   openNachtrag:openNachtrag,
   ntGo:ntGo,
-  ncell:function(el,e){ntSetCell(el.dataset.sid,el.dataset.k,ui.nt.minus?-1:1);updateNt();},
+  ncell:function(el,e){ntSetCell(el.dataset.sid,el.dataset.k,1);updateNt();},
   ntJump:function(el){ui.nt.cur=el.dataset.sid;renderView();updateNt();window.scrollTo(0,0);$('#view').scrollTop=0;},
+  setTheme:function(el){state.settings.theme=el.dataset.t;save();render();toast('Helligkeit: '+el.textContent);},
   ntGrp:function(el){var w=$('.ntw'),y=w?w.scrollTop:0;ui.nt.grp=el.dataset.g;renderView();updateNt();comboRender('nt');w=$('.ntw');if(w)w.scrollTop=y;},
   ntMode:function(el){ui.nt.minus=el.dataset.m==='minus';Array.prototype.forEach.call(document.querySelectorAll('[data-act=ntMode]'),function(b){b.setAttribute('aria-pressed',b===el);});},
   ntReset:function(){if(!ntTotal()||confirm('Alle Eingaben zurücksetzen?')){ui.nt.counts={};renderView();updateNt();comboRender('nt');}},
@@ -2800,9 +2831,28 @@ document.addEventListener('pointerup',function(e){
   if(tg)planMove(sid,tg.classList.contains('pool')?'pool':+tg.dataset.slot);else refreshGrid();
 });
 document.addEventListener('pointercancel',function(){if(dnd.sid)dndEnd();});
+/* Strichliste: Zelle gedrückt halten = −1 (Touch und Stift); Maus: Rechtsklick */
+var ntLp={t:null,el:null,x:0,y:0,at:0,skip:false};
+function ntLpClear(){clearTimeout(ntLp.t);ntLp.t=null;if(ntLp.el)ntLp.el.classList.remove('hold');ntLp.el=null;}
+document.addEventListener('pointerdown',function(e){
+  var el=e.target.closest&&e.target.closest('.nc[data-act=ncell]');
+  if(!el||e.pointerType==='mouse'||!ui.nt)return;
+  ntLpClear();ntLp.skip=false;ntLp.el=el;ntLp.x=e.clientX;ntLp.y=e.clientY;el.classList.add('hold');
+  ntLp.t=setTimeout(function(){
+    var c=ntLp.el;ntLp.t=null;if(!c)return;
+    ntLp.at=Date.now();ntLp.skip=true;buzz([10,40,10]);c.classList.remove('hold');
+    ntSetCell(c.dataset.sid,c.dataset.k,-1);updateNt();
+    c.classList.add('minus');setTimeout(function(){c.classList.remove('minus');},350);
+  },450);
+});
+document.addEventListener('pointermove',function(e){if(ntLp.t&&(Math.abs(e.clientX-ntLp.x)>10||Math.abs(e.clientY-ntLp.y)>10))ntLpClear();});
+['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){if(ntLp.t)ntLpClear();},true);});
+/* Nach dem Halten keinen zusätzlichen Klick (+1) auslösen */
+document.addEventListener('click',function(e){if(!ntLp.skip||!(e.target.closest&&e.target.closest('.nc[data-act=ncell]')))return;ntLp.skip=false;if(Date.now()-ntLp.at<1000){e.stopPropagation();e.preventDefault();}},true);
 /* Rechtsklick (am Handy: langes Drücken) nimmt einen Eintrag weg */
 document.addEventListener('contextmenu',function(e){
   if(e.target.closest&&e.target.closest('.tile')){e.preventDefault();return;}
+  if(e.target.closest&&e.target.closest('.nc[data-act=ncell]')&&(ntLp.t||Date.now()-ntLp.at<1500)){e.preventDefault();return;}
   var el=e.target.closest&&e.target.closest('[data-act=ncell],[data-act=ntApply]');
   if(!el||!ui.nt||!ui.view||ui.view.type!=='nachtrag')return;
   e.preventDefault();
