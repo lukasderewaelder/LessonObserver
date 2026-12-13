@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LessonObserver">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-version" content="2026-12-13.5">
+<meta name="app-version" content="2026-12-13.6">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
@@ -640,6 +640,41 @@ details.box summary{font-size:var(--fs-m);font-weight:var(--fw-m);letter-spacing
 .sh-sub{font-size:var(--fs-s)}
 .nbar{font-weight:var(--fw-m)}
 @media (min-width:900px){.rbtn{height:70px}}
+
+/* Kurstage und offene Tage im Datum-Menü */
+.wdays{margin:2px 0 4px}
+.wdays .dchip{min-width:48px;padding:0 10px}
+.dchip.open{position:relative}
+.odot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);vertical-align:middle;margin-left:6px}
+.hint .odot{margin:0 4px 0 0}
+.hint .btn.text.sm{min-height:36px;padding:0;color:var(--accent);font-weight:var(--fw-m)}
+/* Strichliste am Handy: alle Spalten sichtbar, kein seitliches Scrollen */
+.seg button small{margin-left:5px;font-size:var(--fs-xs);font-weight:var(--fw-b);color:inherit;opacity:.75}
+.seg button small:empty{display:none}
+@media (max-width:699px){
+  .nt-ctl.m{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .nt-ctl.m .fld{min-width:0}
+  .nt-ctl.m select,.nt-ctl.m input{width:100%!important;min-width:0}
+  .nt-ctl.m .ntrow2{grid-column:1/-1;display:flex;gap:8px;align-items:flex-end}
+  .nt-ctl.m .ntrow2 .fld:last-child{margin-left:auto}
+  .nt-ctl.m .seg button{min-width:0!important;padding:0 10px}
+  .ntw{overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 280px);max-height:calc(100dvh - 280px - env(safe-area-inset-bottom));min-height:200px}
+  .nt{table-layout:fixed}
+  .nt th:first-child,.nt td:first-child{width:36%;min-width:0;white-space:normal;padding:4px 6px;overflow-wrap:break-word}
+  .nt td:first-child b,.nt td:first-child small{display:inline;font-size:var(--fs-m)}
+  .nt td:first-child small{font-size:var(--fs-s)}
+  .nt th,.nt td{padding:2px 1px}
+  .nt th{padding:6px 1px}
+  .nt th .chip{min-width:0;padding:0 4px;max-width:100%;overflow:hidden}
+  .nc{min-width:0;height:40px}
+  /* Auswertung: Zeitraum-Chips umbrechen statt seitlich scrollen */
+  .rchips{flex-wrap:wrap;overflow:visible}
+  .rc{min-height:34px;padding:0 10px}
+  .exbtn{min-height:34px;width:40px;padding:0;justify-content:center}
+  .exbtn span{display:none}
+  /* Sitzplan: breitere Pläne passen ohne seitliches Scrollen */
+  .pgrid{min-width:calc(var(--nc)*40px)}
+}
 </style>
 </head>
 <body>
@@ -735,6 +770,8 @@ function normalize(s){
     c.color=c.color||PAL[i%PAL.length];
     c.students=Array.isArray(c.students)?c.students:[];
     c.jokerEvery=Math.max(1,parseInt(c.jokerEvery,10)||5);
+    /* Kurstage: Wochentage (0 = So … 6 = Sa), an denen der Kurs stattfindet; leer = nicht festgelegt */
+    c.days=normDays(c.days);
     delete c.pickDone;
     /* Abwesenheit pro Tag: c.absent={'JJJJ-MM-TT':[sid,…]}; übernimmt die frühere Runde (c.round.skip), älter als 60 Tage fällt weg */
     c.absent=c.absent&&typeof c.absent==='object'&&!Array.isArray(c.absent)?c.absent:{};
@@ -1682,17 +1719,30 @@ function exportSheet(){
     '<p class="hint" style="margin-top:12px">PDF: Optionen im nächsten Schritt, dann Teilen oder Speichern. CSV öffnet sich in Excel oder Numbers.</p>';
 }
 /* Letzte Stundentage des Kurses (Tage mit Einträgen), ohne heute und gestern */
+function normDays(a){var o=[];(Array.isArray(a)?a:[]).forEach(function(n){n=parseInt(n,10);if(n>=0&&n<=6&&o.indexOf(n)<0)o.push(n);});return o.sort();}
+function daysText(c){var d=c&&c.days||[];return d.length?[1,2,3,4,5,6,0].filter(function(n){return d.indexOf(n)>=0;}).map(function(n){return WD[n];}).join(' · '):'';}
+/* Vorschläge zum Nachtragen: mit Kurstagen die letzten 6 Kurstage vor heute, sonst die letzten Tage mit Einträgen (vor gestern) */
 function lessonDays(c){
-  var set={},y=addDays(todayStr(),-1);
+  var t=todayStr();
+  if(c.days&&c.days.length){
+    var out=[],d=t;
+    for(var i=0;i<60&&out.length<6;i++){d=addDays(d,-1);if(c.days.indexOf(new Date(d+'T12:00:00').getDay())>=0)out.push(d);}
+    return out;
+  }
+  var set={},y=addDays(t,-1);
   state.events.forEach(function(e){if(e.cid===c.id&&e.date&&e.date<y)set[e.date]=1;});
   return Object.keys(set).sort().reverse().slice(0,6);
 }
+function datesWithEntries(c){var s={};state.events.forEach(function(e){if(e.cid===c.id&&e.date)s[e.date]=1;});return s;}
 function dateSheet(){
-  var s=ui.selDate,c=course(),cur=curDate(),t=todayStr(),y=addDays(t,-1),days=c?lessonDays(c):[];
-  var chip=function(d,l){var on=d===cur;return '<button class="dchip'+(on?' on':'')+'" data-act="dpick" data-d="'+d+'" aria-pressed="'+on+'">'+l+'</button>';};
+  var s=ui.selDate,c=course(),cur=curDate(),t=todayStr(),y=addDays(t,-1),days=c?lessonDays(c):[],fixed=!!(c&&c.days.length),has=c?datesWithEntries(c):{},open=0;
+  var chip=function(d,l,mark){var on=d===cur;if(mark)open++;return '<button class="dchip'+(on?' on':'')+(mark?' open':'')+'" data-act="dpick" data-d="'+d+'" aria-pressed="'+on+'"'+(mark?' aria-label="'+fmtDate(d)+', noch keine Einträge"':'')+'>'+l+(mark?'<i class="odot" aria-hidden="true"></i>':'')+'</button>';};
+  var dayChips=days.map(function(d){return chip(d,d===y?'Gestern':fmtDate(d),fixed&&!has[d]);}).join('');
   return shHead('Für welchen Tag?','Neue Einträge bekommen dieses Datum')+
-   '<div class="dchips">'+chip(t,'Heute')+chip(y,'Gestern')+'</div>'+
-   (days.length?'<h3>Letzte Stunden dieses Kurses</h3><div class="dchips">'+days.map(function(d){return chip(d,fmtDate(d));}).join('')+'</div>':'')+
+   '<div class="dchips">'+chip(t,'Heute')+(fixed?'':chip(y,'Gestern'))+'</div>'+
+   (days.length?'<h3>'+(fixed?'Letzte Kurstage':'Letzte Stunden dieses Kurses')+'</h3><div class="dchips">'+dayChips+'</div>':'')+
+   (open?'<p class="hint"><i class="odot" aria-hidden="true"></i> noch nichts eingetragen</p>':'')+
+   (c?'<p class="hint"><button class="btn text sm" data-act="editCourse" data-id="'+c.id+'">'+(fixed?'Kurstage ändern ('+esc(daysText(c))+')':'Kurstage festlegen')+'</button>'+(fixed?'':' – dann stehen hier die letzten Kurstage und welche noch fehlen.')+'</p>':'')+
    '<div class="dother"><label class="fld"><span>Anderes Datum</span><input class="inp" type="date" data-bind="date" value="'+esc(s||'')+'"></label>'+
    '<button class="dchip'+(s===''?' on':'')+'" data-act="dset" data-m="none" aria-pressed="'+(s==='')+'">Ohne Datum</button></div>'+
    '<p class="hint">Danach bewertest du wie gewohnt. Oben steht „Nachtrag“, bis du auf „Fertig“ tippst.</p>'+
@@ -1701,7 +1751,7 @@ function dateSheet(){
 function courseSwitchSheet(){
   var cur=course(),act=state.courses.filter(function(c){return !c.archived;});
   return shHead('Kurs wählen')+
-    '<div class="clist">'+(act.map(function(c){return '<button class="crow'+(cur&&cur.id===c.id?' on':'')+'" style="--k:'+ccol(c)+'" data-act="setCourse" data-id="'+c.id+'"><i class="cdot"></i><span class="lt"><b>'+esc(c.name)+'</b><small>'+esc((c.subject?c.subject+' · ':'')+c.students.length+' Schüler:innen')+'</small></span>'+(cur&&cur.id===c.id?IC.check:'')+'</button>';}).join('')||'<p class="muted">Noch keine Kurse.</p>')+'</div>'+
+    '<div class="clist">'+(act.map(function(c){return '<button class="crow'+(cur&&cur.id===c.id?' on':'')+'" style="--k:'+ccol(c)+'" data-act="setCourse" data-id="'+c.id+'"><i class="cdot"></i><span class="lt"><b>'+esc(c.name)+'</b><small>'+esc((c.subject?c.subject+' · ':'')+c.students.length+' Schüler:innen'+(c.days.length?' · '+daysText(c):''))+'</small></span>'+(cur&&cur.id===c.id?IC.check:'')+'</button>';}).join('')||'<p class="muted">Noch keine Kurse.</p>')+'</div>'+
     '<div class="row"><button class="btn primary grow" data-act="newCourse">Neuer Kurs</button><button class="btn grow" data-act="gotoCourses">Kurse verwalten</button></div>';
 }
 function openSheet(o){ui.sheet=o;$('#sheetWrap').classList.add('open');updateOverlay();renderSheet();}
@@ -1893,6 +1943,7 @@ function courseView(){
    '<label class="fld"><span>Kursname</span><input class="inp" id="cName" data-bind="cname" value="'+esc(d.name)+'" placeholder="z. B. 9b Chemie" autocomplete="off"></label>'+
    '<label class="fld"><span>Fach (optional)</span><input class="inp" data-bind="csubj" value="'+esc(d.subject||'')+'" placeholder="z. B. Chemie" autocomplete="off"></label>'+
    '<div class="fld"><span>Farbe</span><div class="swatches" role="radiogroup" aria-label="Kursfarbe">'+PAL.map(function(col,i){return '<button class="sw-c'+(d.color===col?' on':'')+'" style="--k:'+col+'" data-act="setColor" data-c="'+col+'" role="radio" aria-checked="'+(d.color===col)+'" aria-label="Farbe '+(i+1)+'"></button>';}).join('')+'</div></div>'+
+   '<div class="fld"><span>Kurstage</span><div class="dchips wdays" role="group" aria-label="Kurstage">'+[1,2,3,4,5,6].map(function(n){var on=(d.days||[]).indexOf(n)>=0;return '<button class="dchip'+(on?' on':'')+'" data-act="toggleDay" data-d="'+n+'" aria-pressed="'+on+'">'+WD[n]+'</button>';}).join('')+'</div><small>An diesen Tagen hast du den Kurs. Das Datum-Menü schlägt dann die letzten Kurstage zum Nachtragen vor und zeigt, wo noch nichts eingetragen ist.</small></div>'+
    '<label class="fld"><span>Punkte pro Joker</span><input class="inp" type="number" inputmode="numeric" min="1" max="99" data-bind="every" value="'+esc(d.jokerEvery)+'" style="max-width:120px"><small>Gilt rückwirkend für alle gesammelten Punkte dieses Kurses.</small></label>'+
    '<div class="fld"><label class="setrow"><span>Sitzplan-Ansicht<small>Zeigt diesen Kurs im Unterricht als Sitzplan statt als Liste.</small></span><input type="checkbox" class="sw" data-bind="cplan"'+(d.plan.on?' checked':'')+'></label>'+
      (d.plan.on?'<div class="planset"><label class="fld"><span>Reihen</span><input class="inp" type="number" inputmode="numeric" min="1" max="12" data-bind="prows" value="'+esc(d.plan.rows)+'"></label>'+
@@ -2123,6 +2174,8 @@ function ntVal(k){
 function ntTotal(){var n=0;Object.keys(ui.nt.counts).forEach(function(sid){var m=ui.nt.counts[sid];Object.keys(m).forEach(function(k){n+=m[k];});});return n;}
 function updateNt(){
   ntPendHTML();
+  var all=ntCols(),o=ui.nt,g={r:0,m:0};Object.keys(o.counts).forEach(function(sid){var m=o.counts[sid];all.forEach(function(col,i){g[i<6?'r':'m']+=m[col.k]||0;});});
+  var gr=$('#ntgr'),gm=$('#ntgm');if(gr)gr.textContent=g.r||'';if(gm)gm.textContent=g.m||'';
   var n=ntTotal(),g=$('#ntGo');
   if(g){g.disabled=!n;g.textContent=n?'Eintragen ('+n+')':'Eintragen';}
 }
@@ -2132,21 +2185,28 @@ function ntPendHTML(){
   box.innerHTML=ps.length?ps.map(function(s){var n=0,m=o.counts[s.id];Object.keys(m).forEach(function(k){n+=m[k];});return '<button data-act="ntJump" data-sid="'+s.id+'" class="'+(s.id===o.cur?'cur':'')+'">'+esc(fullName(s))+' · '+n+'</button>';}).join(''):'<span class="muted" style="font-size:var(--fs-s)">Noch nichts vorgemerkt.</span>';
 }
 function nachtragView(){
-  var o=ui.nt,c=state.courses.filter(function(x){return x.id===o.cid;})[0],cols=ntCols(),courses=state.courses.filter(function(x){return !x.archived;});
+  var o=ui.nt,c=state.courses.filter(function(x){return x.id===o.cid;})[0],all=ntCols(),courses=state.courses.filter(function(x){return !x.archived;});
+  /* Handy: höchstens 6 Spalten – Wertungen (++ … −− ★) oder Marker, umschaltbar */
+  var mob=isMobile(),hasTags=all.length>6,grp=mob&&hasTags?(o.grp||'r'):'all';
+  var cols=grp==='all'?all:all.filter(function(col,i){return grp==='r'?i<6:i>=6;});
+  var grpN=function(g){var n=0;Object.keys(o.counts).forEach(function(sid){var m=o.counts[sid];all.forEach(function(col,i){if((g==='r')===(i<6))n+=m[col.k]||0;});});return n;};
   var sts=c.students.slice().sort(function(a,b){return (a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de');});
   return vhead('Strichliste','<button class="btn text" data-act="closeView">Abbrechen</button>','<button class="btn sm primary" id="ntGo" data-act="ntGo" disabled>Eintragen</button>')+
    '<div class="vbody wide">'+
-   '<div class="nt-ctl">'+
+   '<div class="nt-ctl'+(mob?' m':'')+'">'+
      (courses.length>1?'<label class="fld"><span>Kurs</span><select data-bind="ntCourse">'+courses.map(function(x){return '<option value="'+x.id+'"'+(x.id===o.cid?' selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select></label>':'')+
      '<label class="fld"><span>Datum (leer = ohne)</span><input class="inp" type="date" data-bind="ntDate" value="'+esc(o.date)+'" style="width:146px;padding:7px 8px"></label>'+
+     (mob?'<div class="ntrow2">':'')+
      '<div class="fld"><span>Tippen zählt</span><div class="seg" role="group"><button data-act="ntMode" data-m="plus" aria-pressed="'+(!o.minus)+'" style="min-width:48px">+1</button><button data-act="ntMode" data-m="minus" aria-pressed="'+o.minus+'" style="min-width:48px">−1</button></div></div>'+
-     '<div class="fld"><span>&nbsp;</span><button class="btn sm" data-act="ntReset">Zurücksetzen</button></div>'+
+     (grp!=='all'?'<div class="fld"><span>Spalten</span><div class="seg" role="group"><button data-act="ntGrp" data-g="r" aria-pressed="'+(grp==='r')+'">Wertung<small id="ntgr">'+(grpN('r')||'')+'</small></button><button data-act="ntGrp" data-g="m" aria-pressed="'+(grp==='m')+'">Marker<small id="ntgm">'+(grpN('m')||'')+'</small></button></div></div>':'')+
+     '<div class="fld"><span>&nbsp;</span><button class="btn sm" data-act="ntReset"'+(mob?' aria-label="Zurücksetzen" title="Zurücksetzen"':'')+'>'+(mob?'Leeren':'Zurücksetzen')+'</button></div>'+
+     (mob?'</div>':'')+
    '</div>'+
    '<div class="ntsel">'+comboHTML('nt')+'<div class="ntap"><span class="muted" style="font-size:var(--fs-s)">Für Auswahl:</span>'+cols.map(function(col){return '<button class="nap" data-act="ntApply" data-k="'+esc(col.k)+'" title="'+esc(col.name)+' (Rechtsklick −1)" aria-label="'+esc(col.name)+' für Auswahl"><i class="chip '+col.c+'">'+esc(col.l)+'</i></button>';}).join('')+'<span class="kbd muted" style="font-size:var(--fs-s)">Linksklick +1 · Rechtsklick −1</span></div></div>'+
    '<div class="ntw"><table class="nt"><thead><tr><th>Name</th>'+cols.map(function(col){return '<th title="'+esc(col.name)+'"><i class="chip '+col.c+'">'+esc(col.l)+'</i></th>';}).join('')+'</tr></thead><tbody>'+
    sts.map(function(s){
      var m=o.counts[s.id]||{};
-     return '<tr'+(o.sel.indexOf(s.id)>=0?' class="picked"':'')+' data-sid="'+s.id+'"><td><b>'+esc(s.first||s.last)+'</b><small>'+esc(s.first?s.last:'')+'</small></td>'+cols.map(function(col){var n=m[col.k]||0;return '<td><button class="nc'+(n?' on':'')+'" data-act="ncell" data-sid="'+s.id+'" data-k="'+esc(col.k)+'" aria-label="'+esc(fullName(s)+', '+col.name)+'">'+(n||'·')+'</button></td>';}).join('')+'</tr>';
+     return '<tr'+(o.sel.indexOf(s.id)>=0?' class="picked"':'')+' data-sid="'+s.id+'"><td><b>'+esc(s.first||s.last)+'</b>'+(s.first&&s.last?' <small>'+esc(s.last)+'</small>':'')+'</td>'+cols.map(function(col){var n=m[col.k]||0;return '<td><button class="nc'+(n?' on':'')+'" data-act="ncell" data-sid="'+s.id+'" data-k="'+esc(col.k)+'" aria-label="'+esc(fullName(s)+', '+col.name)+'">'+(n||'·')+'</button></td>';}).join('')+'</tr>';
    }).join('')+'</tbody></table></div>'+
    '</div>';
 }
@@ -2348,7 +2408,7 @@ function openDetail(sid){closeSheet();ui.view={type:'student',sid:sid};el_scroll
 function el_scrollTop0(){$('#view').scrollTop=0;}
 function newCourse(){
   var used=state.courses.filter(function(c){return !c.archived;}).map(ccol),col=PAL.filter(function(x){return used.indexOf(x)<0;})[0]||PAL[state.courses.length%PAL.length];
-  ui.draft={id:uid(),name:'',subject:'',color:col,jokerEvery:5,students:[],absent:{},archived:false,plan:{on:false,rows:4,desks:3,pos:{},init:false}};ui.view={type:'course',isNew:true};closeSheet();el_scrollTop0();renderView();var n=$('#cName');if(n)n.focus();}
+  ui.draft={id:uid(),name:'',subject:'',color:col,jokerEvery:5,days:[],students:[],absent:{},archived:false,plan:{on:false,rows:4,desks:3,pos:{},init:false}};ui.view={type:'course',isNew:true};closeSheet();el_scrollTop0();renderView();var n=$('#cName');if(n)n.focus();}
 function editCourse(id){
   var c=state.courses.filter(function(x){return x.id===id;})[0];if(!c)return;
   ui.draft=JSON.parse(JSON.stringify(c));ui.view={type:'course',isNew:false};closeSheet();el_scrollTop0();renderView();
@@ -2359,6 +2419,7 @@ function courseSave(){
   if(!d.name){toast('Bitte einen Kursnamen eingeben.');var n=$('#cName');if(n)n.focus();return;}
   d.students=d.students.map(function(s){return {id:s.id,first:String(s.first||'').trim(),last:String(s.last||'').trim()};}).filter(function(s){return s.first||s.last;});
   d.jokerEvery=Math.max(1,Math.min(99,parseInt(d.jokerEvery,10)||5));
+  d.days=normDays(d.days);
   var applyPlan=function(){
     var pd=planDims(d),oldC=isNew?null:state.courses.filter(function(c){return c.id===d.id;})[0],oldPlan=oldC&&oldC.plan;
     if(oldPlan&&(oldPlan.rows!==pd[0]||oldPlan.desks!==pd[1]))d.plan.pos=planRemap(oldPlan.desks,d.plan.pos,pd[0],pd[1]);
@@ -2592,6 +2653,11 @@ var A={
     t.value='';toast(list.length+' Schüler:in(nen) hinzugefügt – mit „Speichern“ übernehmen');
   },
   courseSave:courseSave,
+  toggleDay:function(el){
+    var n=parseInt(el.dataset.d,10),a=ui.draft.days=normDays(ui.draft.days),i=a.indexOf(n);
+    if(i<0)a.push(n);else a.splice(i,1);ui.draft.days=normDays(a);
+    var on=ui.draft.days.indexOf(n)>=0;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);
+  },
   setColor:function(el){
     ui.draft.color=el.dataset.c;
     Array.prototype.forEach.call(document.querySelectorAll('.sw-c'),function(b){var on=b.dataset.c===ui.draft.color;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
@@ -2627,6 +2693,7 @@ var A={
   ntGo:ntGo,
   ncell:function(el,e){ntSetCell(el.dataset.sid,el.dataset.k,ui.nt.minus?-1:1);updateNt();},
   ntJump:function(el){ui.nt.cur=el.dataset.sid;renderView();updateNt();window.scrollTo(0,0);$('#view').scrollTop=0;},
+  ntGrp:function(el){var w=$('.ntw'),y=w?w.scrollTop:0;ui.nt.grp=el.dataset.g;renderView();updateNt();comboRender('nt');w=$('.ntw');if(w)w.scrollTop=y;},
   ntMode:function(el){ui.nt.minus=el.dataset.m==='minus';Array.prototype.forEach.call(document.querySelectorAll('[data-act=ntMode]'),function(b){b.setAttribute('aria-pressed',b===el);});},
   ntReset:function(){if(!ntTotal()||confirm('Alle Eingaben zurücksetzen?')){ui.nt.counts={};renderView();updateNt();comboRender('nt');}},
   /* Alte Daten */

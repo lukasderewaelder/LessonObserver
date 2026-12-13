@@ -47,9 +47,10 @@ Repository → Settings → Secrets and variables → Actions: `ANDROID_KEYSTORE
 
 Alles zum Nachtragen läuft über den **Datumschip** oben rechts („Heute“).
 
-- **Verpasste Stunde:** Datumschip antippen → **Gestern**, einen der **letzten Stundentage dieses Kurses** oder **Anderes Datum** wählen. Danach bewertest du wie gewohnt (Sitzplan, Kacheln, Bewertungsrunde). Oben steht eine Bernstein-Leiste „Nachtrag · Mi 09.12.“; **Fertig** schaltet zurück auf heute.
+- **Kurstage:** In der Kursbearbeitung die Wochentage antippen, an denen du den Kurs hast (z. B. Mo · Mi · Fr). Das Datum-Menü zeigt dann die letzten sechs Kurstage; ein gelber Punkt markiert Tage, an denen noch nichts eingetragen ist.
+- **Verpasste Stunde:** Datumschip antippen → einen der **letzten Kurstage** (ohne festgelegte Kurstage: **Gestern** oder die letzten Tage mit Einträgen) oder **Anderes Datum** wählen. Danach bewertest du wie gewohnt (Sitzplan, Kacheln, Bewertungsrunde). Oben steht eine Bernstein-Leiste „Nachtrag · Mi 09.12.“; **Fertig** schaltet zurück auf heute.
 - **Ohne Datum:** im selben Menü „Ohne Datum“ – alles danach bekommt kein Datum, bis du auf „Fertig“ tippst.
-- **Strichliste übertragen:** im Datum-Menü (auch unter Einstellungen → Daten & Sicherung). Eine Tabelle mit allen Namen, je Wertung eine Spalte; jedes Antippen zählt +1 (`−1` schaltet auf Korrigieren). Das Datum ist mit dem gewählten Tag vorbelegt. Mit „Eintragen“ werden alle Zählungen gespeichert, mit „Rückgängig“ wieder entfernt.
+- **Strichliste übertragen:** im Datum-Menü (auch unter Einstellungen → Daten & Sicherung). Eine Tabelle mit allen Namen, je Wertung eine Spalte; jedes Antippen zählt +1 (`−1` schaltet auf Korrigieren). Auf dem Handy passt die Tabelle ohne seitliches Scrollen: Mit **Wertung | Marker** wechselst du die Spalten, die Zahl daneben zeigt, wie viel dort schon vorgemerkt ist. Das Datum ist mit dem gewählten Tag vorbelegt. Mit „Eintragen“ werden alle Zählungen gespeichert, mit „Rückgängig“ wieder entfernt.
 - Neue Einträge im Unterricht bekommen automatisch das aktuelle Datum und lassen sich im Verlauf der Person (Kalender-Symbol am Eintrag) nachträglich ändern.
 
 ## Text einfügen (alte Daten)
