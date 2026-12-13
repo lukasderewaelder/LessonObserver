@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LessonObserver">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-version" content="2026-12-13.4">
+<meta name="app-version" content="2026-12-13.5">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
@@ -23,7 +23,9 @@
   --line3:#92928F;
   --r2:#2E7D5A; --r1:#507840; --r0:#6B6F75; --rm1:#9E6026; --rm2:#B3463C; --on-r:#FFFFFF;
   --danger:#B3261E; --joker:#936500; --joker-soft:#FFF3CC; --warn:#8A5A00; --warn-soft:#FFF1D6;
-  --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:20px; --fs-in:14px;
+  --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:18px; --fs-in:14px;
+  /* Gewichte: normal 400 · Bedienung 500 · Akzent (Titel, Namen, Zahlen, aktiv) 600 */
+  --fw-n:400; --fw-m:500; --fw-b:600;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
   /* Formen: die abgeflachte Ecke liegt unten links, aktive Elemente spiegeln sie nach unten rechts */
   /* Einheitliche Rundungen; nur der aktive Stempel und Hauptknöpfe bekommen die abgeflachte Ecke unten links */
@@ -37,7 +39,7 @@
         --r2:#4FAE85;--r1:#86B873;--r0:#9A9EA5;--rm1:#D9954F;--rm2:#D9695E;--on-r:#121212;--danger:#F2766E;--joker:#E6B43E;--joker-soft:#3A2F09;--warn:#E6B43E;--warn-soft:#33290D}
 }
 .r2{--c:var(--r2)} .r1{--c:var(--r1)} .r0{--c:var(--r0)} .rm1{--c:var(--rm1)} .rm2{--c:var(--rm2)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-weight:400}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 html,body{overscroll-behavior-y:contain}
 .view,.sheet{overscroll-behavior:contain}
@@ -200,7 +202,7 @@ body.overlay #nav{z-index:5}
 
 /* Sitzplan */
 .pscroll{overflow-x:auto;padding-bottom:4px}
-.pgrid{display:grid;grid-template-rows:repeat(var(--nr),1fr) auto;gap:12px;min-width:calc(var(--nc)*52px);container-type:inline-size;--seat-h:clamp(56px,min(calc(100cqi/var(--nc)*.56),var(--fit-h,100px)),100px)}
+.pgrid{display:grid;grid-template-rows:repeat(var(--nr),1fr) auto;gap:12px;min-width:calc(var(--nc)*52px);container-type:inline-size;--seat-h:clamp(56px,var(--fit-h,100px),150px)}
 .prow{display:grid;grid-template-columns:repeat(var(--nd),minmax(0,1fr));gap:clamp(8px,2.2cqi,22px);min-height:var(--seat-h)}
 .desk{position:relative;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:var(--shape-m);background:var(--surface2);border:1px solid var(--line)}
 .slot{min-width:0;border-radius:var(--shape-s);display:flex;flex-direction:column}
@@ -586,6 +588,58 @@ body.focus #dock{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 }
 @media (min-width:1400px){.grid{--tmin:230px}.grid.c3{--tmin:180px}}
 @supports (-webkit-touch-callout:none){:root{--fs-in:16px}}
+
+/* ───────── Typografie: eine Skala, klare Akzente ─────────
+   Titel 18/600 · Fenster- und Sheet-Titel 16/600 · Namen in Listen 14/600 · Text und Knöpfe 14/400–500
+   Abschnitts-Überschriften 11/600 in Großbuchstaben mit Akzentstrich · Hinweise und Nebeninfos 12/400
+   Die Schrift auf den Sitzplätzen bleibt unverändert. */
+body,input,select,textarea{font-weight:var(--fw-n)}
+b,strong,h1,h2,h3{font-weight:var(--fw-b)}
+small{font-weight:var(--fw-n)}
+.ptitle{font-size:var(--fs-xl);font-weight:var(--fw-b);letter-spacing:-.01em;margin:2px 0 14px}
+.empty h2{font-size:var(--fs-xl)}
+.sh-head h2,.vhead h2{font-size:var(--fs-l);font-weight:var(--fw-b);line-height:1.3}
+.sh-head h2 span{font-weight:var(--fw-n)}
+.ct{font-size:var(--fs-l);font-weight:var(--fw-b)}
+/* Abschnitts-Überschriften als Akzent */
+.sect>h3,.vbody h3,.sec>h3,.sheet h3,.pool h3,.watch h3,.evhead h3,details.box summary{letter-spacing:.06em}
+.sect>h3,.vbody h3,.sec>h3,.sheet h3,.pool h3,.watch h3,.evhead h3{display:flex;align-items:center;gap:8px;font-size:var(--fs-xs);font-weight:var(--fw-b);text-transform:uppercase;color:var(--muted);line-height:1.3}
+.sect>h3::before,.vbody h3::before,.sec>h3::before,.sheet h3::before,.pool h3::before,.watch h3::before,.evhead h3::before{content:"";flex:0 0 auto;width:12px;height:3px;border-radius:2px;background:var(--accent)}
+.watch h3 small{text-transform:none;letter-spacing:0;font-weight:var(--fw-n);font-size:var(--fs-s)}
+details.box summary{font-size:var(--fs-m);font-weight:var(--fw-m);letter-spacing:0}
+/* Knöpfe: Bedienung 500, Hauptaktion 600 */
+.btn,.act,.rchip,.xs,.dchip,.rc,.exbtn,.datechip,.seg button,.wchips button{font-weight:var(--fw-m)}
+.btn.primary,.btn.big{font-weight:var(--fw-b)}
+.btn.big{font-size:var(--fs-l);min-height:50px}
+.seg button[aria-pressed=true],.rc[aria-pressed=true],.dchip.on,.act.on,.xs.on{font-weight:var(--fw-b)}
+.navtab{font-weight:var(--fw-m)}
+.navtab[aria-current=page]{font-weight:var(--fw-b)}
+.navtab[aria-current=page] .ic{color:var(--accent)}
+/* Listen: Hauptzeile 500, Nebenzeile 400 */
+.lrow .lt,.setrow .lt,.xrow2 .lt{font-weight:var(--fw-m)}
+.lrow .lt small,.setrow .lt small,.xrow2 .lt small{font-weight:var(--fw-n)}
+/* Namen und Zahlen als Akzent */
+.ecard .en b,.crow b{font-size:var(--fs-m);font-weight:var(--fw-b);line-height:1.3}
+.ecard .en small{display:block;margin-top:1px}
+.stat b{font-size:var(--fs-xl);font-weight:var(--fw-b);font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-xs);letter-spacing:.02em}
+.avg{font-weight:var(--fw-b);font-variant-numeric:tabular-nums}
+.sstat b,.pickbox .runde b,.trow b,.drow b{font-weight:var(--fw-b);font-variant-numeric:tabular-nums}
+.tile:not(.seat) .fn{font-weight:var(--fw-m)}
+.chip{font-weight:var(--fw-m)}
+/* Bewertungsknöpfe im Schüler:in-Fenster: kleiner, Symbol kräftig */
+.rbtn{height:70px;padding-top:9px;font-size:var(--fs-xl);font-weight:var(--fw-b)}
+.rbtn::after{bottom:5px}
+.rbtn small{font-weight:var(--fw-n)}
+.stamp{font-size:18px}
+/* Bewertungsrunde: Name groß, aber nicht übergroß */
+.pickbox{padding-top:24px}
+.pickbox .fnb{font:600 clamp(28px,8vw,40px)/1.15 var(--ui);letter-spacing:-.01em}
+.pickbox .lnb{font:400 clamp(15px,4.2vw,18px)/1.3 var(--ui);min-height:26px}
+/* Kopf der Personenansicht und Sheets: Untertitel ruhig */
+.sh-sub{font-size:var(--fs-s)}
+.nbar{font-weight:var(--fw-m)}
+@media (min-width:900px){.rbtn{height:70px}}
 </style>
 </head>
 <body>
@@ -1535,14 +1589,18 @@ function renderMain(){
   if(ui.tab==='class'){comboRender('class');if(ui.focusCombo){var ci=$('.cin[data-ctx="class"]');if(ci&&ci.offsetParent)ci.focus();ui.focusCombo=false;}}
 }
 function render(){renderHeader();renderNav();renderMain();renderDock();fitPlan();}
-/* Sitzplan: Platzhöhe aus der freien Bildschirmhöhe (Kopf, Stempelleiste, Navigation abgezogen), 48–100 px */
+/* Sitzplan: Platzhöhe aus der freien Bildschirmhöhe – Reihen füllen den Raum zwischen Kopf und Knopfreihe (56–150 px).
+   Abgezogen: Tafel, Abstände, Knopfreihe, Navigation und eine kleine Ablage (falls vorhanden). */
 function fitPlan(){
   var g=$('#plan .pgrid');if(!g)return;
   var c=course(),rows=c&&c.plan?c.plan.rows:4;
   var top=g.getBoundingClientRect().top+window.scrollY;
   var nav=ui.focus?0:(($('#nav')||{}).offsetHeight||0),dock=($('#dock')||{}).offsetHeight||0;
-  var avail=window.innerHeight-top-dock-nav-52-rows*12;
-  var h=Math.max(56,Math.min(100,Math.floor(avail/rows)));
+  var bd=g.querySelector('.board'),board=bd?bd.offsetHeight+4:40;
+  var pool=$('#plan .pool'),ph=pool?Math.min(pool.offsetHeight+16,140):0;
+  var gap=parseFloat(getComputedStyle(g).rowGap)||12;
+  var avail=window.innerHeight-top-dock-nav-board-ph-rows*gap-20;
+  var h=Math.max(56,Math.min(150,Math.floor(avail/rows)));
   document.documentElement.style.setProperty('--fit-h',h+'px');
 }
 var fitT=0;window.addEventListener('resize',function(){clearTimeout(fitT);fitT=setTimeout(fitPlan,120);});
