@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LessonObserver">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-version" content="2026-12-13.2">
+<meta name="app-version" content="2026-12-13.3">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
@@ -370,7 +370,7 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
 .note{padding:12px 14px;border:1px solid var(--line);border-radius:var(--shape-l);background:var(--surface);margin-bottom:8px}
 .note small{color:var(--muted)}
 
-/* Heutige Bewertung */
+/* Bewertungsrunde */
 .pickbox{text-align:center;padding:32px 8px 12px;border:2px solid transparent;border-radius:var(--shape-l);transition:background .2s,border-color .2s}
 .pickbox.rated{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--bg))}
 .pickbox.glow{animation:jglow .9s ease-out}
@@ -382,7 +382,17 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
 .act.joker.jon{background:var(--joker-soft);box-shadow:inset 0 0 0 1px var(--joker)}
 .pickbox .fnb{font:400 clamp(32px,10vw,48px)/1.1 var(--ui);overflow-wrap:break-word;hyphens:auto}
 .pickbox .lnb{font:400 clamp(18px,5vw,22px)/1.2 var(--ui);color:var(--muted);margin-top:4px;min-height:34px}
-.pickbox .runde{font-size:var(--fs-s);color:var(--muted);margin-top:16px}
+.pickbox .runde{font-size:var(--fs-s);color:var(--muted);margin-top:8px}
+.pickbox .runde b{color:var(--ink)}
+.pickbox .runde.jk{margin-top:4px}
+.rprog{display:flex;height:8px;margin:18px auto 0;max-width:320px;border-radius:4px;overflow:hidden;background:var(--line)}
+.rprog i{display:block;height:100%}
+.rprog .pr-d{background:var(--accent)}
+.rprog .pr-a{background:repeating-linear-gradient(135deg,var(--line3) 0 3px,transparent 3px 6px)}
+.tile.absent{background:var(--surface2);opacity:.55}
+.chip.ab{border-color:var(--line3);color:var(--muted);border-style:dashed}
+.pacts{display:grid;grid-template-columns:1fr auto;gap:8px}
+.absrow{display:flex;justify-content:space-between;width:100%;min-height:44px;margin:-4px 0 8px}
 
 /* Kurs-Editor, Nachtragen, Import, PDF */
 .swatches{display:flex;gap:12px;flex-wrap:wrap}
@@ -646,7 +656,12 @@ function normalize(s){
     c.students=Array.isArray(c.students)?c.students:[];
     c.jokerEvery=Math.max(1,parseInt(c.jokerEvery,10)||5);
     delete c.pickDone;
-    c.round=c.round&&Array.isArray(c.round.skip)?{d:String(c.round.d||''),skip:c.round.skip}:{d:'',skip:[]};
+    /* Abwesenheit pro Tag: c.absent={'JJJJ-MM-TT':[sid,…]}; übernimmt die frühere Runde (c.round.skip), älter als 60 Tage fällt weg */
+    c.absent=c.absent&&typeof c.absent==='object'&&!Array.isArray(c.absent)?c.absent:{};
+    if(c.round&&c.round.d&&Array.isArray(c.round.skip))c.round.skip.forEach(function(id){var a=c.absent[c.round.d]=c.absent[c.round.d]||[];if(a.indexOf(id)<0)a.push(id);});
+    delete c.round;
+    var ids0={},lim=addDays(todayStr(),-60);c.students.forEach(function(s){ids0[s.id]=1;});
+    Object.keys(c.absent).forEach(function(d){var v=Array.isArray(c.absent[d])?c.absent[d].filter(function(id){return ids0[id];}):[];if(d<lim||!v.length)delete c.absent[d];else c.absent[d]=v;});
     c.plan=normPlan(c);
   });
   s.v=1;
@@ -688,7 +703,7 @@ function histStep(from,to){
   ui.sel=ui.sel.filter(function(id){return keep.indexOf(id)>=0;});
   if(ui.sheet&&ui.sheet.sid&&keep.indexOf(ui.sheet.sid)<0)closeSheet();
   if(ui.pick&&ui.pick.sid&&keep.indexOf(ui.pick.sid)<0){ui.pick=null;if(ui.view&&ui.view.type==='pick')ui.view=null;}
-  /* In der Heutigen Bewertung zur betroffenen Person springen, damit man sie gleich neu bewerten kann */
+  /* In der Bewertungsrunde zur betroffenen Person springen, damit man sie gleich neu bewerten kann */
   if(ui.pick&&ui.view&&ui.view.type==='pick'){
     var was={},now={},hit=null;
     before.forEach(function(e){was[e.id]=e.val;});
@@ -898,9 +913,14 @@ function doStamp(key,sid,opt){
   if(!c||!s)return false;
   var rt=RATINGS.filter(function(r){return r.k===key;})[0];
   var ev;
+  /* Wer etwas eingetragen bekommt, ist da: Abwesenheit an dem Tag aufheben (gleicher Rückgängig-Schritt) */
+  if(key!=='redeem'&&isAbsent(c,sid,curDate())){
+    setAbsent(c,sid,curDate(),false);
+    if(!opt.quiet){var TU0=TU;TU=function(msg,ids,gold){TU0(msg+' – war abwesend, jetzt anwesend',ids,gold);};}
+  }
   if(rt){
     if(opt.replace){
-      /* Heutige Bewertung: eine schon vorhandene Wertung desselben Tages wird ersetzt statt ergänzt */
+      /* Bewertungsrunde: eine schon vorhandene Wertung desselben Tages wird ersetzt statt ergänzt */
       var day=curDate(),ex=null;
       state.events.forEach(function(e){if(e.cid===c.id&&e.sid===sid&&e.type==='rate'&&e.date===day&&(!ex||e.ts>ex.ts))ex=e;});
       if(ex){
@@ -1148,17 +1168,18 @@ function tileHTML(s,evs,c,dd,cols,labs,seat){
   });
   if(jN)items.push({key:'jk',ts:jTs,cls:'jk',txt:'★'+(jN>1?jN:''),n:1});
   items.sort(function(a,b){return a.ts-b.ts;});
-  var dn=dens(),max=seat||dn==='kompakt'?1:3,chips=[];
+  var dn=dens(),max=seat||dn==='kompakt'?1:3,chips=[],ab=isAbsent(c,s.id,dd);
+  if(ab)chips.push('<i class="chip ab">abw.</i>');
   var hidden=Math.max(0,items.length-max),vis=items.slice(hidden);
   if(hidden)chips.push('<i class="chip more">+'+hidden+'</i>');
   vis.forEach(function(it){chips.push('<i class="chip '+it.cls+'">'+esc(it.txt)+(it.n>1?'×'+it.n:'')+'</i>');});
   var lastAll=null;
   if(!seat&&dn==='detail')evs.forEach(function(e){if(e.type==='rate'&&e.date&&(!lastAll||e.ts>lastAll.ts))lastAll=e;});
   var lastT=lastAll?(lastAll.date===todayStr()&&!lastAll.bd?p2(new Date(lastAll.ts).getHours())+':'+p2(new Date(lastAll.ts).getMinutes()):fmtDate(lastAll.date).replace(/^\S+ /,'')):'';
-  var label=fullName(s)+(said.length?', heute: '+said.join(', '):'')+', Joker-Punkte '+jk.prog+' von '+c.jokerEvery+(jk.avail?', '+jk.avail+' Joker verfügbar':'');
+  var label=fullName(s)+(ab?', abwesend':'')+(said.length?', heute: '+said.join(', '):'')+', Joker-Punkte '+jk.prog+' von '+c.jokerEvery+(jk.avail?', '+jk.avail+' Joker verfügbar':'');
   var lab=(labs&&labs.get(s.id))||{fn:s.first||s.last,ln:s.first?s.last:''};
   var act=seat&&planEditing()?'seatTap':'tile';
-  return '<button class="tile'+(seat?' seat':'')+(ui.sel.indexOf(s.id)>=0?' picked':'')+(ui.moveSid===s.id?' mv':'')+(ui.flash===s.id?' flash':'')+'" data-act="'+act+'" data-sid="'+s.id+'"'+(tc?' style="--tc:'+tc+'"':'')+' title="'+esc(fullName(s))+'" aria-label="'+esc(label)+'">'+
+  return '<button class="tile'+(seat?' seat':'')+(ab?' absent':'')+(ui.sel.indexOf(s.id)>=0?' picked':'')+(ui.moveSid===s.id?' mv':'')+(ui.flash===s.id?' flash':'')+'" data-act="'+act+'" data-sid="'+s.id+'"'+(tc?' style="--tc:'+tc+'"':'')+' title="'+esc(fullName(s))+'" aria-label="'+esc(label)+'">'+
     '<span class="name"><span class="frow"><span class="fn">'+esc(lab.fn)+'</span>'+(jk.avail?'<span class="jb" aria-hidden="true">★ '+jk.avail+'</span>':'')+'</span>'+
     (!seat&&lab.ln&&dn!=='kompakt'?'<span class="ln">'+esc(lab.ln)+'</span>':'')+'</span>'+
     '<span class="chips">'+chips.join('')+(seat||dn!=='detail'?'':'<span class="jst" aria-hidden="true">★ '+jk.prog+'/'+c.jokerEvery+(lastT?' · '+lastT:'')+'</span>')+'</span>'+
@@ -1541,6 +1562,7 @@ function studentSheet(sid){
   var det=function(k,title,body){return '<details class="box sdet" data-dk="'+k+'"'+(ui.dopen[k]?' open':'')+'><summary>'+title+'</summary>'+body+'</details>';};
   return shHead(esc(s.first)+' <span>'+esc(s.last)+'</span>',esc(c.name)+' · '+fmtDate(dd,true))+
    '<div class="snav"><button class="navb" data-act="sheetNav" data-d="-1" aria-label="Vorherige:r Schüler:in">‹ Zurück</button><span>'+pos+' von '+list.length+'</span><button class="navb" data-act="sheetNav" data-d="1" aria-label="Nächste:r Schüler:in">Weiter ›</button></div>'+
+   (dd?'<label class="fo absrow"><span>'+(dd===todayStr()?'Heute abwesend':'Abwesend am '+fmtDate(dd))+'</span><input type="checkbox" class="sw" data-bind="absent"'+(isAbsent(c,sid,dd)?' checked':'')+'></label>':'')+
    '<div class="today" aria-label="Heutige Einträge">'+todayChips(sid)+'</div>'+
    '<div class="sec"><h3>Mitarbeit</h3><div class="rbtns">'+RATINGS.map(function(r){return '<button class="rbtn '+r.k+'" data-act="srate" data-k="'+r.k+'"><span>'+r.sym+'</span><small>'+r.name+'</small></button>';}).join('')+'</div></div>'+
    '<div class="sstat"><span><b>'+fmtNum(all.avg)+'</b> Ø Tendenz</span>'+(showCAvg()?'<span><b>'+fmtNum(courseAvgStats(c,'0000-00-00','9999-99-99').avg)+'</b> Ø Kurs</span>':'')+'<span><b>'+all.n+'</b> Bewertungen</span><span><b>'+jk.prog+'/'+jk.every+'</b> ★ Punkte'+(jk.avail?' · <b>'+jk.avail+'</b> Joker':'')+'</span></div>'+
@@ -1693,10 +1715,19 @@ function studentView(sid){
   return html+'</section></div>';
 }
 
-/* ───────── Vollbild: Heutige Bewertung ───────── */
+/* ───────── Vollbild: Bewertungsrunde ───────── */
 /* Runde des gewählten Tages: „fertig“ = hat an dem Tag eine Mitarbeitswertung (abgeleitet aus den Einträgen, damit Rückgängig automatisch stimmt);
-   c.round.skip = an dem Tag bewusst nicht bewertet (abwesend). Am nächsten Tag beginnt automatisch eine neue Runde. */
-function roundOf(c,day){if(!c.round||c.round.d!==day)c.round={d:day,skip:[]};return c.round;}
+   Abwesende (c.absent[Tag]) zählen nicht mit. Am nächsten Tag beginnt automatisch eine neue Runde. */
+function absentIds(c,day){return (c&&c.absent&&day&&c.absent[day])||[];}
+function isAbsent(c,sid,day){return absentIds(c,day).indexOf(sid)>=0;}
+function setAbsent(c,sid,day,on){
+  if(!c||!day)return;
+  c.absent=c.absent||{};
+  var a=(c.absent[day]||[]).slice(),i=a.indexOf(sid);
+  if(on&&i<0)a.push(sid);
+  if(!on&&i>=0)a.splice(i,1);
+  if(a.length)c.absent[day]=a;else delete c.absent[day];
+}
 function dayEvents(c,sid,day,type){return state.events.filter(function(e){return e.cid===c.id&&e.sid===sid&&e.type===type&&e.date===day;});}
 function ratedOn(c,day){
   var set=new Set();
@@ -1704,8 +1735,8 @@ function ratedOn(c,day){
   return set;
 }
 function pickPool(c,day,cur){
-  var rated=ratedOn(c,day),skip=roundOf(c,day).skip;
-  return c.students.filter(function(s){return !rated.has(s.id)&&skip.indexOf(s.id)<0&&s.id!==cur;});
+  var rated=ratedOn(c,day),ab=absentIds(c,day);
+  return c.students.filter(function(s){return !rated.has(s.id)&&ab.indexOf(s.id)<0&&s.id!==cur;});
 }
 function drawPick(){
   var c=course();
@@ -1733,27 +1764,30 @@ function startPick(){
 }
 function pickView(){
   var p=ui.pick,c=course(),s=p&&p.sid&&stu(p.sid);
-  var day=curDate(),rated=ratedOn(c,day),skip=roundOf(c,day).skip;
+  var day=curDate(),rated=ratedOn(c,day),ab=absentIds(c,day);
   var N=c.students.length,nr=c.students.filter(function(x){return rated.has(x.id);}).length;
-  var sk=c.students.filter(function(x){return !rated.has(x.id)&&skip.indexOf(x.id)>=0;}).length;
-  var head=vhead('Heutige Bewertung','<button class="btn text" data-act="closeView">Schließen</button>',undoBtnsHTML());
-  var isT=day===todayStr(),dl=isT?'heute':'am '+fmtDate(day);
-  var prog=nr+' von '+N+' '+dl+' bewertet'+(sk?' · '+sk+' übersprungen':'');
+  var sk=c.students.filter(function(x){return !rated.has(x.id)&&ab.indexOf(x.id)>=0;}).length,op=N-nr-sk;
+  var isT=day===todayStr();
+  var head=vhead('Bewertungsrunde'+(isT?'':' · '+fmtDate(day).replace(/^\S+ /,'')),'<button class="btn text" data-act="closeView">Schließen</button>',undoBtnsHTML());
+  /* Fortschritt: bewertet / abwesend / offen, gerechnet mit den Anwesenden */
+  var pc=function(n){return N?(100*n/N).toFixed(2)+'%':'0%';};
+  var prog='<div class="rprog" role="img" aria-label="'+nr+' bewertet, '+sk+' abwesend, '+op+' offen"><i class="pr-d" style="width:'+pc(nr)+'"></i><i class="pr-a" style="width:'+pc(sk)+'"></i></div>'+
+    '<div class="runde"><b>'+nr+'</b> bewertet · <b>'+sk+'</b> abwesend · <b>'+op+'</b> offen</div>';
   if(!s){
     var more=pickPool(c,day,null).length;
-    return head+'<div class="vbody"><div class="pickbox"><div class="fnb">Fertig</div><div class="lnb">'+(more?'Es sind noch Personen offen.':(isT?'Heute':'Für diesen Tag')+' sind alle bewertet.')+'</div>'+
-      '<div class="runde">'+prog+'</div></div>'+
+    return head+'<div class="vbody"><div class="pickbox"><div class="fnb">Fertig</div><div class="lnb">'+(more?'Es sind noch Personen offen.':'Alle Anwesenden sind bewertet.')+'</div>'+
+      prog+'</div>'+
       '<div class="sec">'+(more?'<button class="btn primary block big" data-act="pnext">Nächste:r aufrufen</button>':'<button class="btn primary block big" data-act="closeView">Schließen</button>')+'</div></div>';
   }
   var jk=jInfoNow(c,s.id),rs=dayEvents(c,s.id,day,'rate').sort(function(a,b){return b.ts-a.ts;}),cur=rs.length?byV(rs[0].val):null;
   var jn=dayEvents(c,s.id,day,'joker').reduce(function(a,e){return a+(e.n||1);},0);
   return head+
     '<div class="vbody"><div class="pickbox'+(cur?' rated '+cur.k:'')+(p.glow?' glow':'')+'"><div class="fnb" id="pickFn">'+esc(s.first||s.last)+'</div><div class="lnb" id="pickLn">'+esc(s.first?s.last:'')+'</div>'+
-    '<div class="runde">'+prog+' · '+jk.prog+'/'+jk.every+' Joker-Punkte'+(jk.avail?' · '+jk.avail+' Joker':'')+'</div></div>'+
+    prog+'<div class="runde jk">★ '+jk.prog+'/'+jk.every+' Joker-Punkte'+(jk.avail?' · '+jk.avail+' Joker':'')+'</div></div>'+
     '<div class="sec"><h3>Bewertung</h3><div class="rbtns">'+RATINGS.map(function(r){var on=cur&&cur.k===r.k;return '<button class="rbtn '+r.k+(on?' on':'')+'" data-act="prate" data-k="'+r.k+'" aria-pressed="'+!!on+'"><span>'+r.sym+'</span><small>'+r.name+'</small></button>';}).join('')+'</div></div>'+
     '<div class="sec wrap"><button class="act joker'+(jn?' jon':'')+'" data-act="pjoker" aria-pressed="'+!!jn+'">★ Joker-Punkt'+(jn?' · '+jn+' heute':'')+'</button></div>'+
-    '<div class="sec"><button class="btn primary block big" data-act="pnext"'+(cur?'':' disabled')+'>Weiter</button>'+
-    (cur?'':'<div class="row" style="margin-top:12px;justify-content:center"><button class="linkbtn" data-act="pskip">Nicht bewertet (abwesend)</button></div>')+'</div></div>';
+    '<div class="sec pacts"><button class="btn primary big" data-act="pnext"'+(cur?'':' disabled')+'>Weiter</button>'+
+    (cur?'':'<button class="btn big" data-act="pskip" aria-label="Nicht bewertet – abwesend">Abwesend</button>')+'</div></div>';
 }
 
 /* ───────── Vollbild: Kurs bearbeiten ───────── */
@@ -2248,7 +2282,7 @@ function openDetail(sid){closeSheet();ui.view={type:'student',sid:sid};el_scroll
 function el_scrollTop0(){$('#view').scrollTop=0;}
 function newCourse(){
   var used=state.courses.filter(function(c){return !c.archived;}).map(ccol),col=PAL.filter(function(x){return used.indexOf(x)<0;})[0]||PAL[state.courses.length%PAL.length];
-  ui.draft={id:uid(),name:'',subject:'',color:col,jokerEvery:5,students:[],round:{d:'',skip:[]},archived:false,plan:{on:false,rows:4,desks:3,pos:{},init:false}};ui.view={type:'course',isNew:true};closeSheet();el_scrollTop0();renderView();var n=$('#cName');if(n)n.focus();}
+  ui.draft={id:uid(),name:'',subject:'',color:col,jokerEvery:5,students:[],absent:{},archived:false,plan:{on:false,rows:4,desks:3,pos:{},init:false}};ui.view={type:'course',isNew:true};closeSheet();el_scrollTop0();renderView();var n=$('#cName');if(n)n.focus();}
 function editCourse(id){
   var c=state.courses.filter(function(x){return x.id===id;})[0];if(!c)return;
   ui.draft=JSON.parse(JSON.stringify(c));ui.view={type:'course',isNew:false};closeSheet();el_scrollTop0();renderView();
@@ -2277,7 +2311,7 @@ function courseSave(){
     var cnt=state.events.filter(function(e){return e.cid===d.id&&!keep.has(e.sid);}).length;
     if(removed.length&&cnt&&!confirm(removed.length+' Schüler:in(nen) entfernen? Alle zugehörigen Einträge ('+cnt+') werden dabei gelöscht.'))return;
     state.events=state.events.filter(function(e){return e.cid!==d.id||keep.has(e.sid);});
-    d.round={d:(d.round&&d.round.d)||'',skip:((d.round&&d.round.skip)||[]).filter(function(id){return keep.has(id);})};
+    var ab={};Object.keys(d.absent||{}).forEach(function(k){var v=(d.absent[k]||[]).filter(function(id){return keep.has(id);});if(v.length)ab[k]=v;});d.absent=ab;
     applyPlan();
     state.courses[i]=d;
     if(d.archived&&state.settings.activeCourse===d.id)state.settings.activeCourse=null;
@@ -2436,7 +2470,7 @@ var A={
   delev:function(el){removeEvent(el.dataset.id);},
   detail:function(el){openDetail(el.dataset.sid);},
   closeView:function(){closeView();},
-  /* Heutige Bewertung */
+  /* Bewertungsrunde */
   pick:startPick,
   pnext:function(){
     var p=ui.pick;
@@ -2454,10 +2488,9 @@ var A={
     if(doStamp('joker',p.sid)){p.glow=jInfoNow(c,p.sid).earned>before;afterChange();p.glow=false;}
   },
   pskip:function(){
-    var p=ui.pick,c=course();if(!p||!p.sid)return;
-    var rd=roundOf(c,curDate());
-    if(rd.skip.indexOf(p.sid)<0)rd.skip.push(p.sid);
-    save();
+    var p=ui.pick,c=course(),s=p&&stu(p.sid);if(!p||!p.sid)return;
+    setAbsent(c,p.sid,curDate(),true);
+    save();announce((s?s.first:'')+' abwesend');
     var r=drawPick();
     ui.pick={sid:r.s?r.s.id:null,glow:false,spinning:false};afterChange();
   },
@@ -2687,6 +2720,7 @@ document.addEventListener('change',function(e){
   if(!b)return;
   if(b==='date'){if(!el.value)return;ui.selDate=el.value===todayStr()?null:el.value;closeSheet();afterChange();}
   else if(b==='filter'){}
+  else if(b==='absent'){var ca=course(),sa=ui.sheet&&stu(ui.sheet.sid);if(!ca||!sa)return;setAbsent(ca,sa.id,curDate(),el.checked);save();afterChange();toast(sa.first+(el.checked?': abwesend':': anwesend'),true);}
   else if(b==='sort'){state.settings.sort=el.value;ui.order=null;save();renderMain();}
   else if(b==='evdate')setEventDate(el.dataset.id,el.value);
   else if(b==='pdfCourse'){ui.pdf.cid=el.value;ui.pdf.sel=[];pdfRevoke();renderView();}
@@ -2810,12 +2844,12 @@ if(plug('App'))plug('App').addListener('backButton',function(){if(!handleBack())
 /* Installation als App */
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvt=e;if(ui.tab==='more'||ui.tab==='class')renderMain();});
 window.addEventListener('appinstalled',function(){installEvt=null;toast('App installiert');render();});
-/* Kurzbefehle vom App-Symbol (?a=nachtragen | heute; zufall bleibt als alter Name gültig) */
+/* Kurzbefehle vom App-Symbol (?a=nachtragen | runde; heute und zufall bleiben als alte Namen gültig) */
 (function(){
   var a=(new URLSearchParams(location.search)).get('a');
   if(!a)return;
   try{history.replaceState({m:1},'',location.pathname);}catch(e){}
-  if(a==='nachtragen')openNachtrag();else if((a==='heute'||a==='zufall')&&dockVisible())startPick();
+  if(a==='nachtragen')openNachtrag();else if((a==='runde'||a==='heute'||a==='zufall')&&dockVisible())startPick();
 })();
 wakeSync();
 setTimeout(checkUpdate,4000);
