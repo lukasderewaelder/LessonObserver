@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LessonObserver">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-version" content="2026-12-13.3">
+<meta name="app-version" content="2026-12-13.4">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
@@ -26,9 +26,10 @@
   --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:20px; --fs-in:14px;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
   /* Formen: die abgeflachte Ecke liegt unten links, aktive Elemente spiegeln sie nach unten rechts */
-  --shape-s:8px 8px 8px 3px; --shape-s-on:8px 8px 3px 8px; --shape-m:14px 14px 14px 4px; --shape-m-on:14px 14px 4px 14px; --shape-l:18px 18px 18px 6px;
+  /* Einheitliche Rundungen; nur der aktive Stempel und Hauptknöpfe bekommen die abgeflachte Ecke unten links */
+  --shape-s:8px; --shape-s-on:8px; --shape-m:12px; --shape-m-on:12px; --shape-l:16px; --shape-key:12px 12px 12px 4px;
   --dur:.16s; --accent:#6A6A66;
-  --cc:#6A6A66; --wrap:1100px; --navh:calc(56px + env(safe-area-inset-bottom)); --dockh:0px;
+  --cc:#6A6A66; --wrap:1100px; --navh:calc(52px + env(safe-area-inset-bottom)); --dockh:0px;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#121212;--surface:#181818;--surface2:#1F1F1E;--ink:#ECECEA;--muted:#9C9C97;--line:#2A2A28;--line2:#3D3D3A;
@@ -117,25 +118,24 @@ details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px
 details.box>*:last-child{margin-bottom:16px}
 
 /* Kopf */
-#hdr{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:1px solid var(--line);transition:transform .22s ease}
-.hin{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--wrap);margin:0 auto}
-.cbtn{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;min-height:44px;text-align:left}
-.cbtn .ctx{display:flex;flex-direction:column;min-width:0}
-.ct{font-size:var(--fs-l);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cs{font-size:var(--fs-s);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cbtn .ic{color:var(--muted)}
-.datechip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--shape-m);background:var(--surface);font-size:var(--fs-m);white-space:nowrap;flex:0 0 auto}
-.datechip.alt{border-color:var(--ink);background:var(--surface2)}
-.hright{display:flex;align-items:center;gap:2px;flex:0 0 auto}
-.hright .datechip{margin-left:6px}
+#hdr{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(env(safe-area-inset-top) + 2px) 8px 2px 14px;border-bottom:1px solid var(--line);transition:transform .22s ease}
+.hin{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:var(--wrap);margin:0 auto;min-height:44px}
+.cbtn{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;min-height:44px;text-align:left}
+.ct{font-size:var(--fs-l);font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbtn .ic{color:var(--muted);flex:0 0 auto}
+.datechip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:10px;background:var(--surface2);font-size:var(--fs-m);white-space:nowrap;flex:0 0 auto}
+.datechip .ic{width:16px;height:16px;color:var(--muted)}
+.hright{display:flex;align-items:center;gap:0;flex:0 0 auto}
+.hright .datechip{margin:0 2px}
 .hbtn{width:40px;height:44px}
-@media (max-width:399px){.hbtn{width:36px}.hright .datechip{margin-left:2px;padding:0 10px}}
+@media (max-width:359px){.hbtn{width:36px}.datechip .ic{display:none}}
 .hbtn:disabled{opacity:.3}#main{padding:16px 16px calc(var(--navh) + var(--dockh) + 24px);max-width:var(--wrap);margin:0 auto}
 body.nodock #main{padding-bottom:calc(var(--navh) + 24px)}
 
 /* Navigation unten */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.navtab{position:relative;flex:1;max-width:220px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-s);color:var(--muted)}
+.navtab{position:relative;flex:1;min-width:0;max-width:220px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-xs);color:var(--muted)}
+.navtab .ic{width:22px;height:22px}
 .navtab[aria-current=page]{color:var(--ink)}
 .navtab[aria-current=page]::before{content:"";position:absolute;top:0;left:32%;right:32%;height:3px;background:var(--accent);border-radius:0 0 3px 3px}
 body.overlay #nav{z-index:5}
@@ -155,7 +155,17 @@ body.overlay #nav{z-index:5}
 .planbar{justify-content:flex-start}
 .phint{font-size:var(--fs-s);flex:1 1 180px}
 .planbar .deskonly{display:none}
-.planfab{display:none}
+.nbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:2px 4px 2px 12px;margin:0 0 10px;border-radius:10px 10px 10px 4px;background:var(--warn-soft);color:var(--warn);font-size:var(--fs-m)}
+.nbar b{font-weight:600}
+.nbar .btn{background:var(--bg);border-color:var(--warn);color:var(--warn)}
+.dchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.dchip{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);font-size:var(--fs-m);white-space:nowrap}
+.dchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg);border-radius:10px 10px 10px 4px}
+.dother{display:flex;gap:8px;align-items:flex-end;margin:4px 0 12px}
+.dother .fld{flex:1;margin:0}
+.lrow .li{display:inline-flex;align-items:center;gap:10px}
+.lrow .li .ic{width:20px;height:20px;color:var(--muted)}
+.banner.editbar .btn{margin-left:auto}
 .banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line2);background:var(--surface2);border-radius:var(--shape-l);font-size:var(--fs-m);line-height:1.4}
 .banner>span{flex:1 1 220px}
 .banner.warn{border-color:var(--danger)}
@@ -218,19 +228,18 @@ body.overlay #nav{z-index:5}
 .planset{display:flex;gap:12px;flex-wrap:wrap}.planset .fld{flex:1 1 140px}
 
 /* Stempelleiste */
-#dock{position:fixed;left:0;right:0;bottom:var(--navh);z-index:15;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px 10px}
+#dock{position:fixed;left:0;right:0;bottom:var(--navh);z-index:15;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px}
 body.nodock #dock{display:none}
-.dhint{font-size:var(--fs-s);line-height:1.3;color:var(--muted);min-height:24px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dhint{font-size:var(--fs-s);line-height:1.3;color:var(--muted);min-height:24px;margin:0 0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dhint .hl{min-width:0}
 .dhint .stop{flex:0 0 auto;font-size:var(--fs-m);color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
 .dhint b{color:var(--ink)}
 .dhint select{min-height:36px;padding:0 8px;font-size:var(--fs-m);max-width:150px;flex:0 1 auto}
-.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:560px;margin:0 auto}
-.stamp{position:relative;height:52px;border-radius:var(--shape-m);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:var(--fs-xl);line-height:1}
-.stamp::after{content:"";position:absolute;left:30%;right:30%;bottom:7px;height:3px;border-radius:2px;background:var(--c)}
-.stamp:active{background:var(--surface2)}
-.stamp.on{background:var(--c);border-color:var(--c);color:var(--on-r)}
-.stamp.on::after{display:none}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:560px;margin:0 auto}
+.stamp{position:relative;height:44px;border:0;border-radius:12px;background:color-mix(in srgb,var(--c) 11%,var(--bg));color:var(--c);font-size:19px;font-weight:700;line-height:1;letter-spacing:.02em}
+.stamp.jk{--c:var(--joker)}
+.stamp:active{background:color-mix(in srgb,var(--c) 22%,var(--bg))}
+.stamp.on{background:var(--c);color:var(--on-r)}
 #dock.armed .stamp:not(.on){opacity:.55}
 .xb3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;max-width:560px;margin-left:auto;margin-right:auto}
 .xb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:var(--shape-m);background:var(--surface);border:1px solid var(--line2);font-size:var(--fs-m)}
@@ -309,6 +318,33 @@ details.sdet{margin-top:12px}
 .vsec h3{margin-top:0!important}
 
 /* Auswertung */
+.rtop{display:flex;align-items:flex-start;gap:8px}
+.rtop>.rchips{flex:1;min-width:0}
+.rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 4px;margin:0}
+.rchips::-webkit-scrollbar{display:none}
+.rc{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);font-size:var(--fs-m);white-space:nowrap}
+.rc[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rlabel{font-size:var(--fs-s);color:var(--muted);margin:2px 0 12px}
+.exbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;background:var(--surface2);font-size:var(--fs-m)}
+.exbtn .ic{width:18px;height:18px}
+.watch{margin:0 0 16px}
+.watch h3 small{font-size:var(--fs-s);color:var(--muted)}
+.wchips{display:flex;flex-wrap:wrap;gap:6px}
+.wchips button{min-height:36px;padding:0 10px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:var(--fs-m)}
+.wchips small{font-size:var(--fs-s);opacity:.8}
+.evhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.evhead h3{margin:0!important}
+.seg.sm button{min-height:34px;padding:0 10px;font-size:var(--fs-s)}
+.avg.few{opacity:.45}
+.xlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--shape-l);overflow:hidden}
+.xrow2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;min-height:60px;background:var(--surface)}
+.xrow2+.xrow2{border-top:1px solid var(--line)}
+.xrow2 .lt small{display:block;color:var(--muted);font-size:var(--fs-s)}
+.xbtns{display:flex;gap:6px;flex:0 0 auto}
+.xbtns .btn{min-width:56px}
+.banner.slim{flex-wrap:nowrap;padding:2px 2px 2px 14px;min-height:44px;border-radius:var(--shape-m)}
+.banner.slim>span{flex:1 1 auto;min-width:0;font-size:var(--fs-s)}
+.banner.slim .iconbtn{width:40px;height:40px;flex:0 0 auto}
 .rangebtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--shape-m);background:var(--surface);text-align:left;margin-bottom:12px;font-size:var(--fs-m)}
 .rangebtn .ic{color:var(--muted)}
 .dates{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:var(--fs-m);color:var(--muted)}
@@ -439,6 +475,7 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
 .nt tr.picked td{background:var(--surface2)}
 .nt tr.picked td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
 .ntw{overflow:auto;max-height:calc(100vh - 235px);max-height:calc(100dvh - 235px);min-height:240px;border:1px solid var(--line);border-radius:var(--shape-l);background:var(--surface);-webkit-overflow-scrolling:touch}
+@media (max-width:699px){.nt th:first-child,.nt td:first-child{min-width:92px;padding:3px 6px}.nc{min-width:34px}.nt-ctl{gap:8px}}
 .nc{width:100%;min-width:36px;height:40px;border-radius:var(--shape-s);color:var(--muted);font-size:var(--fs-l)}
 .nc.on{background:var(--ink);color:var(--bg)}
 .ntsel{display:none}
@@ -483,18 +520,15 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
 .plan.edit{background-image:radial-gradient(var(--line2) 1px,transparent 1.4px);background-size:14px 14px;border-radius:var(--shape-l);padding:8px;outline:1px dashed var(--line3);outline-offset:-1px}
 .plan.edit .tile.seat::after{content:"⋮⋮";position:absolute;top:2px;left:4px;font-size:9px;letter-spacing:-1px;color:var(--muted);pointer-events:none}
 .banner.editbar{border-color:var(--ink);background:var(--surface)}
-/* Stempelleiste: Joker | ⋯ | Bewertungsrunde (breit, Hauptaktion) */
-.xb3{grid-template-columns:1fr 52px 1.7fr}
-.xb.more{padding:0}
-.xb.run{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.xb.run:active{opacity:.85;background:var(--ink)}
 /* Datum: anderer Tag als heute deutlich markiert */
-.datechip.alt{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.datechip.alt{background:var(--warn-soft);color:var(--warn);border-radius:10px 10px 10px 4px}
+.datechip.alt .ic{color:var(--warn)}
+/* Bewertungsrunde als Reiter: auf dem Handy bleibt die Navigation darunter sichtbar */
+@media (max-width:699px){body.pick-open .view{bottom:var(--navh)}body.pick-open #nav{z-index:31}}
 /* Fokusmodus */
 body.focus{--navh:0px}
 body.focus #nav{display:none}
-body.focus #dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-body.focus #hdr{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}
+body.focus #dock{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 .fhead{min-height:44px;gap:8px}
 .fhead .ct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Kachel-Detailstufe */
@@ -502,8 +536,7 @@ body.focus #hdr{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* Formensprache: aktive Elemente spiegeln die abgeflachte Ecke (an/aus auch ohne Farbe erkennbar) */
-.stamp.on,.xb.on,.xs.on,.act.on,.rbtn.on,.crow.on,.tcard[aria-pressed=true],.tile.picked,.tile.mv,.btn.primary[aria-pressed=true]{border-radius:var(--shape-m-on)}
-.seg button[aria-pressed=true],.nc.on,.ntpend button.cur,.copts li.hi{border-radius:var(--shape-s-on)}
+.stamp.on,.btn.primary{border-radius:var(--shape-key)}
 .btn,.stamp,.xb,.xs,.tile,.act,.rbtn,.rchip,.seg button,.navtab,.crow,.tcard,.sortbtn,.datechip,.iconbtn{transition:background-color var(--dur),border-color var(--dur),color var(--dur),border-radius var(--dur),opacity var(--dur)}
 @media (prefers-reduced-motion:reduce){.btn,.stamp,.xb,.xs,.tile,.act,.rbtn,.rchip,.seg button,.navtab,.crow,.tcard,.sortbtn,.datechip,.iconbtn{transition:none}}
 /* Kleine Bedienelemente: unsichtbar vergrößerte Trefferfläche (mind. 44 px), Layout bleibt gleich */
@@ -518,15 +551,9 @@ body.focus #hdr{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:
   .dhint.idle{display:none}
   .phint.deskonly{display:none}
 }
-@media (max-width:699px){
-  .planbar.idle{display:none}
-  .planfab{display:flex;position:fixed;right:16px;bottom:calc(var(--navh) + var(--dockh) + 12px);z-index:14;align-items:center;justify-content:center;min-height:52px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
-  .planfab.dots{width:52px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--ink)}
-  .planfab.btn{padding:0 24px;border-radius:var(--shape-m)}
-  body.overlay .planfab{z-index:5}
-}
+@media (max-width:699px){.planbar.idle{display:none}}
 @media (max-width:699px){.sheet{padding-top:24px}.sheet::before{content:"";position:absolute;top:9px;left:20px;width:36px;height:4px;border-radius:2px;background:var(--line2)}}
-@media (max-width:699px){.plan{margin:0 -6px 64px}.desk{gap:3px;padding:3px}.tile.seat{padding:4px 1px}}
+@media (max-width:699px){.plan{margin:0 -6px 16px}.desk{gap:3px;padding:3px}.tile.seat{padding:4px 1px}}
 /* Tablet und größer */
 @media (min-width:700px){
   .sheet{top:50%;bottom:auto;transform:translateY(-50%);border-radius:var(--shape-l);max-height:88vh;animation:none;box-shadow:0 12px 48px rgba(0,0,0,.3)}
@@ -541,10 +568,9 @@ body.focus #hdr{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:
 @media (min-width:900px){
   #hdr{padding:calc(env(safe-area-inset-top) + 8px) 24px 8px}
   #main{padding:24px 24px calc(var(--navh) + var(--dockh) + 24px)}
-  #dock{padding:10px 24px}
+  #dock{padding:8px 24px}
   .dmain{display:flex;align-items:center;gap:16px;max-width:1400px;margin:0 auto}
-  .stamps{flex:0 0 400px;margin:0}
-  .xb3{margin:0;min-width:380px}
+  .stamps{flex:0 0 440px;margin:0}
   .xrow{display:flex;flex-wrap:wrap;gap:8px}
   .dhint{max-width:1400px;margin:0 auto 8px}
   .kbd{display:inline}
@@ -717,8 +743,9 @@ function histStep(from,to){
   updateUndoBtns();afterChange();
   return true;
 }
-function undoStep(){if(histStep(hist.undo,hist.redo))toast('Rückgängig gemacht');}
+function undoStep(){if(histStep(hist.undo,hist.redo))toast('Rückgängig gemacht',redoStep,false,'Wiederholen');}
 function redoStep(){if(histStep(hist.redo,hist.undo))toast('Wiederholt');}
+function undoBtnHTML(){return '<button class="iconbtn hbtn" data-act="hundo" aria-label="Rückgängig (Strg+Z)" title="Rückgängig"'+(hist.undo.length?'':' disabled')+'>'+IC.undo+'</button>';}
 function undoBtnsHTML(){
   return '<button class="iconbtn hbtn" data-act="hundo" aria-label="Rückgängig (Strg+Z)" title="Rückgängig"'+(hist.undo.length?'':' disabled')+'>'+IC.undo+'</button>'+
     '<button class="iconbtn hbtn" data-act="hredo" aria-label="Wiederholen (Strg+Y)" title="Wiederholen"'+(hist.redo.length?'':' disabled')+'>'+IC.redo+'</button>';
@@ -1044,8 +1071,8 @@ function comboKey(e,inp){
 }
 
 /* ───────── Anzeige: Kopf & Tabs ───────── */
-var TABS=[['class','Unterricht'],['eval','Auswertung'],['more','Mehr']];
-var IC={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" class="ic sm"><path d="M6 9l6 6 6-6"/></svg>',search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',dots:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="ic"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>',sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M14 6h6l-6 5h6M14 20v-4l3-4 3 4v4M14 18h6" transform="translate(0 0)"/></svg>',tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>'};
+var TABS=[['class','Unterricht'],['round','Runde'],['eval','Auswertung'],['more','Einstellungen']];
+var IC={share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" class="ic sm"><path d="M6 9l6 6 6-6"/></svg>',search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',dots:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="ic"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>',sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M14 6h6l-6 5h6M14 20v-4l3-4 3 4v4M14 18h6" transform="translate(0 0)"/></svg>',tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="ic"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3" fill="currentColor"/></svg>'};
 Object.assign(IC,{
   close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic sm"><path d="M9 6l6 6-6 6"/></svg>',
@@ -1058,7 +1085,9 @@ Object.assign(IC,{
 });
 IC.expand='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 IC.shrink='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-var TABICON={class:'tabClass',eval:'tabEval',more:'tabMore'};
+IC.tabRound='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" class="ic"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>';
+IC.tabMore='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+var TABICON={class:'tabClass',round:'tabRound',eval:'tabEval',more:'tabMore'};
 /* Fokusmodus: blendet Navigation, Banner und Suche aus; schmale Kopfzeile mit Kurs, Datum und Rückgängig */
 function focusToggle(on){
   ui.focus=on==null?!ui.focus:!!on;
@@ -1080,22 +1109,23 @@ function renderHeader(){
   document.documentElement.style.setProperty('--accent',accentFor(c?ccol(c):''));
   var dlab=isToday?'Heute':dd?'Nachtrag · '+fmtDate(dd).replace(/^\S+ /,''):'Ohne Datum';
   var chip='<button class="datechip'+(isToday?'':' alt')+'" data-act="dateSheet" aria-label="Datum für neue Einträge: '+esc(isToday?'heute':fmtDate(dd,true))+'. Ändern">'+IC.cal+'<span>'+dlab+'</span></button>';
-  var canFocus=ui.tab==='class'&&c&&c.students.length;
-  if(ui.focus&&canFocus){
+  var inClass=ui.tab==='class'&&c&&c.students.length;
+  if(ui.focus&&inClass){
     $('#hdr').innerHTML='<div class="hin"><span class="cbtn fhead"><i class="cdot"></i><span class="ct">'+esc(c.name)+'</span></span>'+
-      '<div class="hright">'+undoBtnsHTML()+chip+'<button class="hbtn iconbtn" data-act="focusToggle" aria-label="Fokusmodus beenden" title="Fokusmodus beenden">'+IC.shrink+'</button></div></div>';
+      '<div class="hright">'+undoBtnHTML()+chip+'<button class="hbtn iconbtn" data-act="pick" aria-label="Bewertungsrunde" title="Bewertungsrunde">'+IC.tabRound+'</button><button class="hbtn iconbtn" data-act="focusToggle" aria-label="Fokusmodus beenden" title="Fokusmodus beenden">'+IC.shrink+'</button></div></div>';
     return;
   }
+  /* Eine Zeile: Kurs (wechseln) · Rückgängig · Datum · ⋯ (alles zur laufenden Stunde) */
   $('#hdr').innerHTML='<div class="hin">'+
-     '<button class="cbtn" data-act="courseSwitch" aria-label="Kurs wechseln">'+(c?'<i class="cdot"></i>':'')+
-       '<span class="ctx"><span class="ct">'+(c?esc(c.name):'Kein Kurs')+'</span>'+
-       '<span class="cs">'+(c?esc((c.subject?c.subject+' · ':'')+c.students.length+' Schüler:innen'):'Lege unter „Mehr“ einen Kurs an')+'</span></span>'+IC.chev+
+     '<button class="cbtn" data-act="courseSwitch" aria-label="Kurs wechseln: '+esc(c?c.name:'kein Kurs')+'">'+(c?'<i class="cdot"></i>':'')+
+       '<span class="ct">'+(c?esc(c.name):'Kein Kurs')+'</span>'+IC.chev+
      '</button>'+
-     '<div class="hright">'+undoBtnsHTML()+(canFocus?'<button class="hbtn iconbtn" data-act="focusToggle" aria-label="Fokusmodus" title="Fokusmodus: Navigation ausblenden">'+IC.expand+'</button>':'')+chip+'</div>'+
+     '<div class="hright">'+undoBtnHTML()+(inClass?chip+'<button class="hbtn iconbtn" data-act="lesson" aria-haspopup="dialog" aria-label="Stunde: Suchen, Ansicht, Marker, Fokus" title="Stunde">'+IC.dots+'</button>':'')+'</div>'+
    '</div>';
 }
 function renderNav(){
-  $('#nav').innerHTML=TABS.map(function(t){return '<button class="navtab" data-act="tab" data-t="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+IC[TABICON[t[0]]]+'<span>'+t[1]+'</span></button>';}).join('');
+  var cur=ui.view&&ui.view.type==='pick'?'round':ui.tab;
+  $('#nav').innerHTML=TABS.map(function(t){return '<button class="navtab" data-act="tab" data-t="'+t[0]+'"'+(cur===t[0]?' aria-current="page"':'')+'>'+IC[TABICON[t[0]]]+'<span>'+t[1]+'</span></button>';}).join('');
 }
 function emptyHTML(title,text,btn,act,id){
   return '<div class="empty"><h2>'+title+'</h2><p>'+text+'</p><button class="btn primary" data-act="'+act+'"'+(id?' data-id="'+id+'"':'')+'>'+btn+'</button></div>';
@@ -1236,28 +1266,26 @@ function classHTML(){
   if(!c.students.length)return emptyHTML('Noch keine Schüler:innen','Füge Namen einzeln hinzu oder kopiere eine ganze Liste hinein.','Schüler:innen hinzufügen','editCourse',c.id);
   var idx=idxFor(c.id),dd=curDate(),cols=densCols();
   var html='';
-  if(!storageOK)html+='<div class="banner warn"><b>Speichern nicht möglich.</b><span>Der Browser erlaubt hier keinen lokalen Speicher (z. B. privater Modus). Alle Eingaben gehen beim Schließen verloren – sichere sie deshalb regelmäßig unter „Mehr“.</span></div>';
-  if(!ui.focus&&installEvt&&!isStandalone()&&!(state.settings.installSnooze&&Date.now()<state.settings.installSnooze))html+='<div class="banner"><span><b>Als App installieren:</b> eigenes Symbol, Vollbild, läuft auch offline.</span><div class="row"><button class="btn sm" data-act="install">Installieren</button><button class="btn sm text" data-act="installLater">Später</button></div></div>';
+  if(!storageOK)html+='<div class="banner warn"><b>Speichern nicht möglich.</b><span>Der Browser erlaubt hier keinen lokalen Speicher (z. B. privater Modus). Alle Eingaben gehen beim Schließen verloren – sichere sie deshalb regelmäßig unter Einstellungen › Daten.</span></div>';
+  if(!ui.focus&&installEvt&&!isStandalone()&&!(state.settings.installSnooze&&Date.now()<state.settings.installSnooze))html+='<div class="banner slim"><span>Als App installieren – läuft auch offline</span><button class="btn sm" data-act="install">Installieren</button><button class="iconbtn" data-act="installLater" aria-label="Später erinnern">'+IC.close+'</button></div>';
   var due=backupDue();
-  if(due&&!ui.focus)html+='<div class="banner"><span>Letzte Sicherung: <b>'+due+'</b>. Bitte als Datei sichern – die automatischen Sicherungen liegen im selben Browser-Speicher.</span><div class="row"><button class="btn sm" data-act="backupNow">Jetzt sichern</button><button class="btn sm text" data-act="snooze">Später</button></div></div>';
-  if(dd!==todayStr())html+='<div class="banner"><span>'+(dd?'Neue Einträge gelten für <b>'+fmtDate(dd,true)+'</b>.':'<b>Nachtragen:</b> Neue Einträge bekommen kein Datum.')+'</span><button class="btn sm" data-act="dset" data-m="today">Zurück zu heute</button></div>';
-  if(!ui.focus)html+='<div class="fbar"><label class="fsearch">'+IC.search+'<input type="search" data-bind="filter" placeholder="Schüler suchen …" value="'+esc(ui.filter)+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Schüler suchen"></label>'+
-    '<button class="sortbtn" data-act="sortSheet" aria-label="Sortierung und Ansicht">'+IC.sort+'</button></div>';
+  if(due&&!ui.focus)html+='<div class="banner slim" title="Die automatischen Sicherungen liegen im selben Browser-Speicher – eine Datei ist sicherer."><span>Sicherung als Datei: <b>'+due+'</b></span><button class="btn sm" data-act="backupNow">Sichern</button><button class="iconbtn" data-act="snooze" aria-label="Später erinnern">'+IC.close+'</button></div>';
+  if(dd!==todayStr())html+='<div class="nbar" role="status"><span>Nachtrag · <b>'+(dd?fmtDate(dd):'ohne Datum')+'</b></span><button class="btn sm" data-act="dset" data-m="today">Fertig</button></div>';
+  /* Suche: auf dem Handy nur nach „Namen suchen“ im ⋯-Menü (oder solange ein Filter aktiv ist) */
+  if(!ui.focus&&(!isMobile()||ui.search||ui.filter))html+='<div class="fbar"><label class="fsearch">'+IC.search+'<input type="search" data-bind="filter" placeholder="Schüler suchen …" value="'+esc(ui.filter)+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Schüler suchen"></label>'+
+    (isMobile()?'<button class="sortbtn" data-act="searchClose" aria-label="Suche schließen">'+IC.close+'</button>':'')+'</div>';
   var fo='<label class="fo"><input type="checkbox" class="sw" data-bind="firstOnly"'+(state.settings.firstOnly?' checked':'')+'><span>Nur Vornamen</span></label>';
   if(c.plan.on){
     var ed=planEditing();
-    html+='<div class="tbar planbar'+(ed?'':' idle')+'">'+(ed?'<button class="btn primary deskonly" data-act="planEdit" aria-pressed="true">Fertig</button>':'<button class="sortbtn deskonly" data-act="planSheet" aria-label="Sitzplan-Menü" aria-haspopup="dialog">'+IC.dots+'</button>')+
-      (ed?'<span class="muted phint deskonly">Schüler:innen ziehen oder antippen und dann den Zielplatz antippen.</span>':'')+
-      '<span class="deskonly">'+fo+'</span>'+(ed?'':'<div class="selbar">'+comboHTML('class')+'</div>')+'</div>';
-    if(ed)html+='<div class="banner editbar" role="status"><span><b>Sitzplan bearbeiten</b> – Bewerten ist aus. Schüler:in ziehen oder antippen, dann den Zielplatz antippen.</span></div>';
+    if(!ed)html+='<div class="tbar planbar idle"><span class="deskonly">'+fo+'</span><div class="selbar">'+comboHTML('class')+'</div></div>';
+    if(ed)html+='<div class="banner editbar" role="status"><span><b>Sitzplan bearbeiten</b> – Bewerten ist aus. Schüler:in ziehen oder antippen, dann den Zielplatz antippen.</span><button class="btn sm primary" data-act="planEdit" aria-pressed="true">Fertig</button></div>';
     html+='<div id="plan" class="plan'+(ed?' edit':'')+'">'+planBody(c,idx,dd)+'</div>';
-    html+=ed?'<button class="btn primary planfab" data-act="planEdit" aria-pressed="true">Fertig</button>':'<button class="planfab dots" data-act="planSheet" aria-label="Sitzplan-Menü" aria-haspopup="dialog">'+IC.dots+'</button>';
     return html;
   }
   html+='<div class="tbar deskbar"><label class="sel"><select data-bind="sort" aria-label="Sortierung">'+
     [['name','Nachname'],['first','Vorname'],['long','Länger nicht bewertet']].map(function(o){return '<option value="'+o[0]+'"'+(state.settings.sort===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+
     '</select></label>'+
-    '<button class="btn" data-act="openNachtrag">Nachtragen</button>'+fo+'<div class="selbar">'+comboHTML('class')+'</div>'+
+    fo+'<div class="selbar">'+comboHTML('class')+'</div>'+
     densSeg()+'</div>';
   html+='<div id="grid" class="grid d-'+dens()+(cols===3?' c3':'')+'" style="--cols:'+cols+'">'+tilesHTML(c,idx,dd,cols)+'</div>';
   return html;
@@ -1281,7 +1309,7 @@ function renderDock(){
   document.body.classList.toggle('nodock',!vis);
   if(!vis){dock.innerHTML='';document.documentElement.style.setProperty('--dockh','0px');return;}
   var reasons=state.settings.jokerReasons.filter(Boolean);
-  var hint,isTag=ui.stamp&&ui.stamp.indexOf('tag:')===0;
+  var hint;
   if(ui.sel.length){
     hint='<span class="hl"><b>'+ui.sel.length+' ausgewählt</b> · Wertung wählen – gilt für alle</span><button class="stop" data-act="selClear">Leeren</button>';
   }else if(ui.stamp){
@@ -1291,12 +1319,8 @@ function renderDock(){
   }else hint='<span class="hl">Wertung wählen → Schüler antippen<span class="kbd"> · Tasten: 1–5 Wertung, J Joker, Z Bewertungsrunde, / Namen suchen, Esc beenden</span></span>';
   dock.className=ui.stamp&&!ui.sel.length?'armed':'';
   dock.innerHTML='<div class="dhint'+(ui.stamp||ui.sel.length?' on':' idle')+'">'+hint+'</div>'+
-    '<div class="dmain"><div class="stamps">'+RATINGS.map(function(r,i){return '<button class="stamp '+r.k+(ui.stamp===r.k?' on':'')+'" data-act="stamp" data-k="'+r.k+'" aria-pressed="'+(ui.stamp===r.k)+'" aria-label="'+r.name+'" title="'+r.name+' (Taste '+(i+1)+')">'+r.sym+'</button>';}).join('')+'</div>'+
-    '<div class="xb3">'+
-      '<button class="xb joker'+(ui.stamp==='joker'?' on':'')+'" data-act="stamp" data-k="joker" aria-pressed="'+(ui.stamp==='joker')+'"><span aria-hidden="true">★</span> Joker</button>'+
-      '<button class="xb more'+(isTag?' on':'')+'" data-act="markerSheet" aria-haspopup="dialog" aria-label="Marker, Nachtragen und mehr" title="Marker, Nachtragen und mehr">'+(isTag?IC.tag:IC.dots)+'</button>'+
-      '<button class="xb run" data-act="pick">'+DIE+' Bewertungsrunde</button>'+
-    '</div>'+
+    '<div class="dmain"><div class="stamps">'+RATINGS.map(function(r,i){return '<button class="stamp '+r.k+(ui.stamp===r.k?' on':'')+'" data-act="stamp" data-k="'+r.k+'" aria-pressed="'+(ui.stamp===r.k)+'" aria-label="'+r.name+'" title="'+r.name+' (Taste '+(i+1)+')">'+r.sym+'</button>';}).join('')+
+      '<button class="stamp jk'+(ui.stamp==='joker'?' on':'')+'" data-act="stamp" data-k="joker" aria-pressed="'+(ui.stamp==='joker')+'" aria-label="Joker-Punkt" title="Joker-Punkt (Taste J)">★</button></div>'+
     '<div class="xrow">'+state.settings.tags.map(function(t){var k='tag:'+t.id;return '<button class="xs'+(ui.stamp===k?' on':'')+'" data-act="stamp" data-k="'+k+'" aria-pressed="'+(ui.stamp===k)+'">'+esc(t.name)+'</button>';}).join('')+'</div></div>';
   document.documentElement.style.setProperty('--dockh',dock.offsetHeight+'px');
 }
@@ -1333,9 +1357,11 @@ function rangeLabel(r){
 var inB=function(e,b){return e.date?(e.date>=b[0]&&e.date<=b[1]):(b[0]==='0000-00-00'&&b[1]==='9999-99-99');};
 var RANGES=[['today','Heute'],['7','Letzte 7 Tage'],['30','Letzte 30 Tage'],['h1','1. Halbjahr'],['h2','2. Halbjahr'],['all','Gesamter Zeitraum'],['custom','Eigener Zeitraum …']];
 /* Zeitraum: ein Knopf, der das Auswahl-Sheet öffnet (ctx 'eval' = Auswertung/Verlauf, 'pdf' = PDF-Export) */
-function rangeChipsHTML(r,ctx,bf,bt){
+function rangeChipsHTML(r,ctx,bf,bt,extra){
   r=r||ui.range;ctx=ctx||'eval';bf=bf||'rfrom';bt=bt||'rto';
-  var h='<button class="rangebtn" data-act="rangeSheet" data-ctx="'+ctx+'" aria-haspopup="dialog"><span class="lt"><small style="margin:0 0 2px">Zeitraum</small>'+esc(rangeLabel(r))+'</span>'+IC.chev+'</button>';
+  var opts=[['today','Heute'],['7','7 Tage'],['30','30 Tage'],['h1','1. Hj'],['h2','2. Hj'],['all','Alles'],['custom','Eigener …']];
+  var h='<div class="rtop"><div class="rchips" role="group" aria-label="Zeitraum">'+opts.map(function(o){return '<button class="rc" data-act="rangePick" data-ctx="'+ctx+'" data-p="'+o[0]+'" aria-pressed="'+(r.p===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>'+(extra||'')+'</div>'+
+    '<div class="rlabel">'+esc(rangeLabel(r))+'</div>';
   if(r.p==='custom')h+='<div class="dates"><input class="inp" type="date" data-bind="'+bf+'" value="'+esc(r.from)+'" aria-label="Von"><span>bis</span><input class="inp" type="date" data-bind="'+bt+'" value="'+esc(r.to)+'" aria-label="Bis"></div>';
   return h;
 }
@@ -1345,7 +1371,7 @@ function rangeSheet(ctx){
   return shHead('Zeitraum')+'<div class="list" style="margin-bottom:0">'+RANGES.map(function(o){
     var b=(o[0]==='custom'||o[0]==='all')?null:rangeBounds({p:o[0]});
     return '<button class="lrow" data-act="rangePick" data-ctx="'+ctx+'" data-p="'+o[0]+'"><span class="lt">'+o[1]+(b?'<small>'+fmtDay(b[0])+' – '+fmtDay(b[1])+'</small>':'')+'</span>'+(cur===o[0]?IC.check:'')+'</button>';
-  }).join('')+'</div><p class="hint" style="margin-top:12px">Die Halbjahre lassen sich unter Mehr → Halbjahre anpassen.</p>';
+  }).join('')+'</div><p class="hint" style="margin-top:12px">Die Halbjahre lassen sich unter Einstellungen › Halbjahre anpassen.</p>';
 }
 function evalRows(c){
   var idx=idxFor(c.id),b=rangeBounds();
@@ -1380,33 +1406,34 @@ function evalHTML(){
   var arrow=function(k){return ui.tsort.k===k?(ui.tsort.dir>0?' ▲':' ▼'):'';};
   var th=function(k,l){return '<th><button data-act="tsort" data-k="'+k+'">'+l+arrow(k)+'</button></th>';};
   var distBar=function(r){return r.st.n?'<span class="dist" title="Verteilung der Bewertungen">'+r.st.dist.map(function(n,i){return n?'<i class="'+RATINGS[i].k+'" style="flex:'+n+'"></i>':'';}).join('')+'</span>':'<span class="muted">–</span>';};
-  var html='<h1 class="ptitle">Auswertung</h1>'+rangeChipsHTML();
-  html+='<div class="sect expbar"><h3>Exportieren</h3><div class="row">'+[['course','Kurs&shy;übersicht'],['student','Schüler&shy;bericht'],['log','Proto&shy;koll']].map(function(k){return '<button class="btn grow" data-act="exportKind" data-k="'+k[0]+'">'+k[1]+'</button>';}).join('')+'</div></div>';
-  html+='<div class="sum"><div class="stat"><b>'+tot+'</b><span>Bewertungen</span></div><div class="stat"><b>'+fmtNum(tot?sum/tot:null)+'</b><span>Ø Tendenz</span></div><div class="stat"><b>'+(rows.length-none.length)+' / '+rows.length+'</b><span>bewertet</span></div></div>';
-  html+='<details class="box sdet evlist" data-dk="evalList"'+(ui.dopen.evalList===false?'':' open')+'><summary>Schüler:innen ('+rows.length+')</summary>';
+  /* Oben: Zeitraum-Chips und ein Export-Knopf; darunter Kennzahlen, „Beobachten“ und die Liste */
+  var html=rangeChipsHTML(null,null,null,null,'<button class="exbtn" data-act="exportOpen" aria-haspopup="dialog" aria-label="Exportieren (PDF oder Tabelle)" title="Exportieren">'+IC.share+'<span>Export</span></button>');
+  html+='<div class="sum"><div class="stat"><b>'+tot+'</b><span>Bewertungen</span></div><div class="stat"><b>'+fmtNum(tot?sum/tot:null)+'</b><span>Ø Tendenz</span></div><div class="stat"><b>'+(rows.length-none.length)+'/'+rows.length+'</b><span>bewertet</span></div></div>';
+  /* Beobachten: ohne Bewertung oder deutlich weniger als die Hälfte des Kursmedians */
+  var ns=rows.map(function(r){return r.st.n;}).sort(function(a,b){return a-b;}),med=ns.length?ns[Math.floor((ns.length-1)/2)]:0;
+  var watch=rows.filter(function(r){return r.st.n===0||r.st.n<med/2;}).sort(function(a,b){return a.st.n-b.st.n||(a.s.last+a.s.first).localeCompare(b.s.last+b.s.first,'de');});
+  if(tot>0&&watch.length)html+='<div class="watch"><h3>Beobachten <small>· ohne oder mit wenigen Bewertungen</small></h3><div class="wchips">'+watch.slice(0,10).map(function(r){return '<button data-act="detail" data-sid="'+r.s.id+'">'+esc(fullName(r.s))+' <small>'+r.st.n+'</small></button>';}).join('')+(watch.length>10?'<span class="muted" style="align-self:center;font-size:var(--fs-s)">+ '+(watch.length-10)+' weitere</span>':'')+'</div></div>';
+  html+='<div class="evhead"><h3>Schüler:innen ('+rows.length+')</h3>';
   if(isMobile()){
-    html+='<div class="tbar"><label class="sel"><span>Sortieren</span><select data-bind="tsortsel" aria-label="Sortieren nach">'+
-      [['name','Name'],['avg','Ø Tendenz'],['n','Bewertungen'],['jp','Joker-Punkte']].map(function(o){return '<option value="'+o[0]+'"'+(ui.tsort.k===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label></div>';
+    html+='<div class="seg sm" role="group" aria-label="Sortieren">'+[['name','Name'],['avg','Ø'],['n','Anzahl'],['jp','Joker']].map(function(o){var on=ui.tsort.k===o[0];return '<button data-act="tsort" data-k="'+o[0]+'" aria-pressed="'+on+'">'+o[1]+(on?(ui.tsort.dir>0?' ↑':' ↓'):'')+'</button>';}).join('')+'</div></div>';
     html+='<div class="ecards">'+rows.map(function(r){
       return '<button class="ecard" data-act="detail" data-sid="'+r.s.id+'"><span class="en"><b>'+esc(r.s.first||r.s.last)+'</b><small>'+esc(r.s.first?r.s.last:'')+'</small></span>'+
-        '<span class="ed">'+distBar(r)+'<small>'+r.st.n+' Bewertung'+(r.st.n===1?'':'en')+(r.jk.pts?' · ★ '+r.jk.pts:'')+'</small></span>'+
-        '<span class="ea">'+(r.st.avg==null?'<span class="muted">–</span>':'<span class="avg '+avgClass(r.st.avg)+'">'+fmtNum(r.st.avg)+'</span>')+'</span></button>';
+        '<span class="ed">'+distBar(r)+'<small>'+r.st.n+' Bew.'+(r.jk.pts?' · ★ '+r.jk.pts+' gesamt':'')+'</small></span>'+
+        '<span class="ea">'+(r.st.avg==null?'<span class="muted">–</span>':'<span class="avg '+avgClass(r.st.avg)+(r.st.n<3?' few':'')+'"'+(r.st.n<3?' title="Weniger als 3 Bewertungen"':'')+'>'+fmtNum(r.st.avg)+'</span>')+'</span></button>';
     }).join('')+'</div>';
   }else{
-    if(none.length&&tot>0)html+='<details class="box"><summary>Ohne Bewertung im Zeitraum ('+none.length+')</summary><div class="none-list">'+none.map(function(r){return '<button data-act="detail" data-sid="'+r.s.id+'">'+esc(fullName(r.s))+'</button>';}).join('')+'</div></details>';
-    html+='<div class="tw" style="margin-top:8px"><table class="tbl"><thead><tr>'+th('name','Name')+th('avg','Ø')+th('n','Bew.')+'<th>Verteilung</th>'+th('jp','Joker-P.')+th('ja','Joker')+tags.map(function(t){return th('tag:'+t.id,esc(t.name));}).join('')+'</tr></thead><tbody>'+
+    html+='</div><div class="tw"><table class="tbl"><thead><tr>'+th('name','Name')+th('avg','Ø')+th('n','Bew.')+'<th>Verteilung</th>'+th('jp','Joker-P.')+th('ja','Joker')+tags.map(function(t){return th('tag:'+t.id,esc(t.name));}).join('')+'</tr></thead><tbody>'+
       rows.map(function(r){
         return '<tr><td><button data-act="detail" data-sid="'+r.s.id+'">'+esc(r.s.first||r.s.last)+'<small>'+esc(r.s.first?r.s.last:'')+'</small></button></td>'+
-          '<td>'+(r.st.avg==null?'–':'<span class="avg '+avgClass(r.st.avg)+'">'+fmtNum(r.st.avg)+'</span>')+'</td>'+
+          '<td>'+(r.st.avg==null?'–':'<span class="avg '+avgClass(r.st.avg)+(r.st.n<3?' few':'')+'">'+fmtNum(r.st.avg)+'</span>')+'</td>'+
           '<td>'+r.st.n+'</td><td>'+distBar(r)+'</td><td>'+r.jk.pts+'</td><td>'+(r.jk.avail||'–')+'</td>'+
           tags.map(function(t){return '<td>'+(r.st.tags[t.id]||'–')+'</td>';}).join('')+'</tr>';
       }).join('')+'</tbody></table></div>';
   }
-  html+='</details>';
   html+='<p class="hint" style="margin-top:10px">Ø Tendenz: ++ = 1, + = 2, ○ = 3, − = 4, −− = 5. Das ist eine Orientierung, keine Zeugnisnote. Tippe auf einen Namen für Verteilung, Verlauf und Notizen.</p>';
   var und=state.events.filter(function(e){return e.cid===c.id&&!e.date;}).length;
   if(und)html+='<p class="hint">'+und+' Einträge ohne Datum zählen nur bei „Alles“. Das Datum lässt sich im Verlauf der Person nachtragen.</p>';
-  html+='<p class="hint">Joker-Punkte und Joker zeigen immer den Gesamtstand, alle anderen Werte gelten für den gewählten Zeitraum.</p>';
+  html+='<p class="hint">Joker-Punkte und Joker zeigen immer den Gesamtstand, alle anderen Werte gelten für den gewählten Zeitraum. Ein blasser Ø beruht auf weniger als 3 Bewertungen.</p>';
   return html;
 }
 
@@ -1417,7 +1444,7 @@ function backupText(){
   var days=Math.floor((Date.now()-l)/864e5);
   return 'Zuletzt gesichert: '+(days<=0?'heute':days===1?'gestern':'vor '+days+' Tagen');
 }
-var MORE=[['courses','Kurse'],['display','Anzeige'],['joker','Joker & Marker'],['terms','Halbjahre'],['data','Daten & Sicherung'],['app','App & Hilfe']];
+var MORE=[['courses','Kurse'],['joker','Joker & Marker'],['display','Bedienung'],['terms','Halbjahre'],['data','Daten & Sicherung'],['app','App & Hilfe']];
 var swRow=function(bind,title,small,on){return '<label class="setrow"><span class="lt">'+title+(small?'<small>'+small+'</small>':'')+'</span><input type="checkbox" class="sw" data-bind="'+bind+'"'+(on?' checked':'')+'></label>';};
 function coursesHTML(){
   var act=state.courses.filter(function(c){return !c.archived;}),arch=state.courses.filter(function(c){return c.archived;});
@@ -1431,20 +1458,17 @@ function coursesHTML(){
 function moreMenu(){
   var s=state.settings,n=state.courses.filter(function(c){return !c.archived;}).length;
   var sub={courses:n+(n===1?' Kurs':' Kurse'),
-    display:(s.firstOnly?'Nur Vorname':'Vor- und Nachname')+' · Kacheln '+densName(),
+    display:'Verhalten, Vibration, Kursdurchschnitt',
     joker:s.jokerReasons.filter(Boolean).length+' Gründe · '+s.tags.length+' Marker',
     terms:'1. und 2. Halbjahr',data:backupText(),
     app:isStandalone()?'Als App installiert':'Installation und Hinweise'};
-  return '<h1 class="ptitle">Mehr</h1><div class="list">'+MORE.map(function(o){return '<button class="lrow" data-act="moreGo" data-m="'+o[0]+'"><span class="lt">'+o[1]+'<small>'+esc(sub[o[0]])+'</small></span>'+IC.next+'</button>';}).join('')+'</div>';
+  return '<h1 class="ptitle">Einstellungen</h1><div class="list">'+MORE.map(function(o){return '<button class="lrow" data-act="moreGo" data-m="'+o[0]+'"><span class="lt">'+o[1]+'<small>'+esc(sub[o[0]])+'</small></span>'+IC.next+'</button>';}).join('')+'</div>';
 }
 function moreSub(m){
   var s=state.settings,tm=terms(),html='';
   if(m==='courses')return coursesHTML();
   if(m==='display'){
-    html+='<div class="sect"><h3>Namen auf den Kacheln</h3><div class="seg" role="group"><button data-act="nameMode" data-m="first" aria-pressed="'+(!!s.firstOnly)+'">Nur Vorname</button><button data-act="nameMode" data-m="full" aria-pressed="'+(!s.firstOnly)+'">Vor- und Nachname</button></div>'+
-      '<p class="hint" style="margin-top:8px">Gleiche Vornamen werden mit dem Anfangsbuchstaben des Nachnamens ergänzt (Tom M.). Lange Namen brechen um.</p></div>'+
-      '<div class="sect"><h3>Kacheln</h3>'+densSeg()+'<p class="hint" style="margin-top:8px">Kompakt: 3 pro Reihe, nur Vorname, ein Eintrag. Standard: 2 pro Reihe. Detail: zusätzlich Joker-Fortschritt und letzte Wertung.</p></div>'+
-      '<div class="sect"><h3>Sortierung</h3><div class="list">'+[['name','Nachname'],['first','Vorname'],['long','Länger nicht bewertet']].map(function(o){return '<button class="lrow" data-act="setSort" data-m="'+o[0]+'"><span class="lt">'+o[1]+'</span>'+(s.sort===o[0]?IC.check:'')+'</button>';}).join('')+'</div></div>'+
+    html+='<p class="hint" style="margin-bottom:12px">Namen, Kacheln, Sortierung und Liste/Sitzplan stellst du im Unterricht über ⋯ oben rechts ein.</p>'+
       '<div class="sect"><h3>Verhalten</h3><div class="list">'+
       swRow('closeAfter','Fenster nach einer Aktion schließen','Schnellster Ablauf: Kachel, Bewertung, fertig.',s.closeAfter)+
       (navigator.vibrate?swRow('haptics','Vibration beim Stempeln','Kurzes Feedback, keine Töne.',s.haptics!==false):'')+
@@ -1470,7 +1494,7 @@ function moreSub(m){
   if(m==='data'){
     html+='<div class="list"><div class="setrow"><span class="lt">'+backupText()+'<small>'+state.events.length+' Einträge in '+state.courses.length+' Kurs(en), alles nur auf diesem Gerät.</small></span></div></div>'+
       '<div class="row" style="margin-bottom:24px"><button class="btn primary grow" data-act="backupNow">Sicherung speichern</button><button class="btn grow" data-act="backupLoad">Sicherung laden</button></div>'+
-      '<div class="list"><button class="lrow" data-act="openNachtrag"><span class="lt">Daten nachtragen<small>Wertungen für frühere Tage erfassen</small></span>'+IC.next+'</button>'+
+      '<div class="list"><button class="lrow" data-act="openNachtrag"><span class="lt">Strichliste übertragen<small>Viele Wertungen für einen Tag auf einmal erfassen</small></span>'+IC.next+'</button>'+
       '<button class="lrow" data-act="openImport"><span class="lt">Text einfügen<small>Alte Daten aus Excel oder Notizen übernehmen</small></span>'+IC.next+'</button></div>'+
       '<div class="sect"><h3>Automatische Sicherungen</h3><p class="hint">Nach jeder Änderung speichert die App einen Stand (die letzten 20 plus je einer pro Tag der letzten 14 Tage). <span id="persistInfo"></span></p><div id="snapList"><p class="hint">Lade …</p></div></div>'+
       '<div class="danger-zone"><button class="btn danger" data-act="wipe">Alle Daten löschen</button></div>';
@@ -1496,7 +1520,7 @@ function moreHTML(){
   var m=ui.more;
   if(!m)return moreMenu();
   var title=MORE.filter(function(o){return o[0]===m;})[0][1];
-  return '<div class="subhead"><button class="btn text" data-act="moreBack">‹ Mehr</button></div><h1 class="ptitle">'+title+'</h1>'+moreSub(m);
+  return '<div class="subhead"><button class="btn text" data-act="moreBack">‹ Einstellungen</button></div><h1 class="ptitle">'+title+'</h1>'+moreSub(m);
 }
 
 /* ───────── Rendern ───────── */
@@ -1527,7 +1551,7 @@ function afterChange(){
   if(ui.sheet)renderSheet();
   if(ui.view&&ui.view.type!=='course'&&ui.view.type!=='import'&&ui.view.type!=='nachtrag'&&ui.view.type!=='pdf'&&!(ui.view.type==='pick'&&ui.pick&&ui.pick.spinning))renderView();
 }
-function updateOverlay(){document.body.classList.toggle('overlay',!!(ui.sheet||ui.view));document.body.classList.toggle('view-open',!!ui.view);}
+function updateOverlay(){document.body.classList.toggle('overlay',!!(ui.sheet||ui.view));document.body.classList.toggle('view-open',!!ui.view);document.body.classList.toggle('pick-open',!!(ui.view&&ui.view.type==='pick'));renderNav();}
 
 /* ───────── Sheet: Schüler:in ───────── */
 function todayChips(sid){
@@ -1574,43 +1598,47 @@ function studentSheet(sid){
    det('note','Bemerkung hinzufügen','<textarea id="noteTxt" rows="2" placeholder="z. B. hat die Molmasse sehr gut erklärt" aria-label="Bemerkung"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" data-act="snote">Bemerkung speichern</button></div>')+
    '<div class="row" style="margin-top:16px"><button class="btn grow" data-act="detail" data-sid="'+sid+'">Verlauf ansehen</button><button class="btn grow" data-act="pdfStudent" data-sid="'+sid+'">PDF-Bericht</button></div>';
 }
-function markerSheet(){
-  var tags=state.settings.tags;
-  return shHead('Marker und mehr')+
-    '<h3>Marker</h3>'+(tags.length?'<p class="hint">Marker auswählen, dann die Schüler:innen antippen.</p><div class="mgrid">'+tags.map(function(t){var k='tag:'+t.id;return '<button class="act'+(ui.stamp===k?' on':'')+'" data-act="stamp" data-k="'+k+'" aria-pressed="'+(ui.stamp===k)+'">'+esc(t.name)+(t.short?' <small>'+esc(t.short)+'</small>':'')+'</button>';}).join('')+'</div>':'<p class="hint">Noch keine Marker. Lege sie unter Mehr → Joker &amp; Marker an.</p>')+
-    '<div class="list" style="margin:20px 0 0"><button class="lrow" data-act="openNachtrag"><span class="lt">Mehrere nachtragen<small>Wertungen für frühere Tage in einer Liste erfassen</small></span>'+IC.next+'</button>'+
-    '<button class="lrow" data-act="focusToggle"><span class="lt">'+(ui.focus?'Fokusmodus beenden':'Fokusmodus')+'<small>Navigation und Kopfzeile ausblenden</small></span>'+IC.next+'</button></div>';
+/* Ein Menü für alles zur laufenden Stunde (⋯ im Kopf) */
+function lessonSheet(){
+  var c=course(),s=state.settings,plan=!!(c&&c.plan&&c.plan.on),tags=s.tags;
+  var seg=function(act,opts,cur,label){return '<div class="seg" role="group" aria-label="'+label+'">'+opts.map(function(o){return '<button data-act="'+act+'" data-m="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';};
+  var h=shHead('Stunde',c?esc(c.name):'');
+  h+='<div class="list"><button class="lrow" data-act="searchOpen"><span class="lt"><span class="li">'+IC.search+'Namen suchen</span></span>'+IC.next+'</button>'+
+    (plan?'<button class="lrow" data-act="planEditFromSheet"><span class="lt"><span class="li">'+IC.tabClass+'Sitzplan bearbeiten</span><small>Schüler:innen auf andere Plätze setzen</small></span>'+IC.next+'</button>':'')+
+    '<button class="lrow" data-act="focusToggle"><span class="lt"><span class="li">'+(ui.focus?IC.shrink:IC.expand)+(ui.focus?'Fokusmodus beenden':'Fokusmodus')+'</span><small>Navigation und Hinweise ausblenden</small></span>'+IC.next+'</button>'+
+    (hist.redo.length?'<button class="lrow" data-act="hredo"><span class="lt"><span class="li">'+IC.redo+'Wiederholen</span></span></button>':'')+'</div>';
+  h+='<div class="sec"><h3>Ansicht</h3>'+seg('viewMode',[['list','Liste'],['plan','Sitzplan']],plan?'plan':'list','Ansicht')+'</div>';
+  if(!plan){
+    h+='<div class="sec"><h3>Sortieren</h3>'+seg('setSort',[['name','Nachname'],['first','Vorname'],['long','Länger nicht bewertet']],s.sort,'Sortierung')+
+      (s.sort==='long'?'<button class="btn sm" data-act="resort" style="margin-top:8px">Jetzt neu sortieren</button>':'')+'</div>'+
+      '<div class="sec"><h3>Kacheln</h3>'+densSeg()+'</div>';
+  }
+  h+='<div class="sec"><h3>Namen</h3>'+seg('nameMode',[['first','Nur Vorname'],['full','Vor- und Nachname']],s.firstOnly?'first':'full','Namen')+'</div>';
+  h+='<div class="sec"><h3>Marker</h3>'+(tags.length?'<div class="mgrid">'+tags.map(function(t){var k='tag:'+t.id;return '<button class="act'+(ui.stamp===k?' on':'')+'" data-act="stamp" data-k="'+k+'" aria-pressed="'+(ui.stamp===k)+'">'+esc(t.name)+(t.short?' <small>'+esc(t.short)+'</small>':'')+'</button>';}).join('')+'</div><p class="hint" style="margin-top:6px">Marker wählen, dann Namen antippen.</p>':'<p class="hint">Noch keine Marker – anlegen unter Einstellungen › Joker &amp; Marker.</p>')+'</div>';
+  return h;
 }
-function sortSheet(){
-  var cc=course(),plan=!!(cc&&cc.plan&&cc.plan.on),s=state.settings;
-  return shHead('Ansicht')+
-    (plan?'<p class="hint" style="margin-bottom:16px">Im Sitzplan gelten Sortierung und Kacheldarstellung nicht – sie wirken nur in der Liste.</p>':
-    '<div class="sec" style="margin-top:0"><h3>Sortieren nach</h3><div class="list" style="margin-bottom:0">'+[['name','Nachname'],['first','Vorname'],['long','Länger nicht bewertet']].map(function(o){return '<button class="lrow" data-act="setSort" data-m="'+o[0]+'"><span class="lt">'+o[1]+'</span>'+(s.sort===o[0]?IC.check:'')+'</button>';}).join('')+'</div></div>'+
-    (s.sort==='long'?'<button class="btn block" data-act="resort" style="margin-top:8px">Jetzt neu sortieren</button><p class="hint" style="margin-top:6px">Die Reihenfolge bleibt während der Stunde stehen, damit nichts springt.</p>':'')+
-    '<div class="sec"><h3>Kacheln</h3>'+densSeg()+'</div>')+
-    '<div class="sec"><h3>Namen</h3><div class="seg" role="group"><button data-act="nameMode" data-m="first" aria-pressed="'+(!!s.firstOnly)+'">Nur Vorname</button><button data-act="nameMode" data-m="full" aria-pressed="'+(!s.firstOnly)+'">Vor- und Nachname</button></div></div>'+
-    '<div class="sec"><button class="btn block" data-act="openNachtrag">Daten nachtragen</button></div>';
+function exportSheet(){
+  var row=function(k,title,sub,csv){return '<div class="xrow2"><span class="lt">'+title+'<small>'+sub+'</small></span><span class="xbtns"><button class="btn sm" data-act="exportFmt" data-k="'+k+'" data-f="pdf">PDF</button>'+(csv?'<button class="btn sm" data-act="exportFmt" data-k="'+k+'" data-f="csv">CSV</button>':'')+'</span></div>';};
+  return shHead('Exportieren',esc(rangeLabel()))+
+    '<div class="xlist">'+row('course','Kursübersicht','Eine Zeile pro Schüler:in',true)+row('student','Schülerberichte','Ein Bericht je Person',false)+row('log','Beobachtungsprotokoll','Alle Einträge chronologisch',true)+'</div>'+
+    '<p class="hint" style="margin-top:12px">PDF: Optionen im nächsten Schritt, dann Teilen oder Speichern. CSV öffnet sich in Excel oder Numbers.</p>';
 }
-function planSheet(){
-  return shHead('Sitzplan')+
-    '<div class="list"><button class="lrow" data-act="planEditFromSheet"><span class="lt">Plan bearbeiten<small>Schüler:innen auf andere Plätze setzen</small></span>'+IC.next+'</button>'+
-    '<button class="lrow" data-act="openNachtrag"><span class="lt">Daten nachtragen<small>Wertungen für frühere Tage erfassen</small></span>'+IC.next+'</button></div>';
-}
-function exportSheet(kind){
-  var names={course:'Kursübersicht',log:'Beobachtungsprotokoll'},sub={course:'Eine Zeile pro Schüler:in',log:'Alle Einträge chronologisch'};
-  return shHead(names[kind]||'Export',sub[kind])+
-    '<h3 style="margin-top:4px">Format wählen</h3>'+
-    '<div class="list"><button class="lrow" data-act="exportFmt" data-k="'+kind+'" data-f="pdf"><span class="lt">PDF<small>Zum Speichern, Teilen oder Drucken – Optionen im nächsten Schritt</small></span>'+IC.next+'</button>'+
-    '<button class="lrow" data-act="exportFmt" data-k="'+kind+'" data-f="csv"><span class="lt">Tabelle (CSV)<small>Für Excel oder Numbers</small></span>'+IC.next+'</button></div>';
+/* Letzte Stundentage des Kurses (Tage mit Einträgen), ohne heute und gestern */
+function lessonDays(c){
+  var set={},y=addDays(todayStr(),-1);
+  state.events.forEach(function(e){if(e.cid===c.id&&e.date&&e.date<y)set[e.date]=1;});
+  return Object.keys(set).sort().reverse().slice(0,6);
 }
 function dateSheet(){
-  var s=ui.selDate;
-  return shHead('Datum für neue Einträge')+
-   '<div class="mgrid"><button class="act'+(s==null?' on':'')+'" data-act="dset" data-m="today">Heute<br><small>'+fmtDate(todayStr())+'</small></button>'+
-   '<button class="act'+(s===''?' on':'')+'" data-act="dset" data-m="none">Ohne Datum<br><small>Nachtragen</small></button></div>'+
-   '<label class="fld" style="margin-top:20px"><span>Anderes Datum</span><input class="inp" type="date" data-bind="date" value="'+esc(s||'')+'"></label>'+
-   '<p class="hint">Neue Einträge bekommen automatisch das heutige Datum. „Ohne Datum“ ist zum Nachtragen alter Daten gedacht. Das Datum lässt sich später im Verlauf der Person ergänzen.</p>'+
-   '<div class="list" style="margin:16px 0 0"><button class="lrow" data-act="openNachtrag"><span class="lt">Mehrere nachtragen …<small>Wertungen für frühere Tage in einer Liste erfassen</small></span>'+IC.next+'</button></div>';
+  var s=ui.selDate,c=course(),cur=curDate(),t=todayStr(),y=addDays(t,-1),days=c?lessonDays(c):[];
+  var chip=function(d,l){var on=d===cur;return '<button class="dchip'+(on?' on':'')+'" data-act="dpick" data-d="'+d+'" aria-pressed="'+on+'">'+l+'</button>';};
+  return shHead('Für welchen Tag?','Neue Einträge bekommen dieses Datum')+
+   '<div class="dchips">'+chip(t,'Heute')+chip(y,'Gestern')+'</div>'+
+   (days.length?'<h3>Letzte Stunden dieses Kurses</h3><div class="dchips">'+days.map(function(d){return chip(d,fmtDate(d));}).join('')+'</div>':'')+
+   '<div class="dother"><label class="fld"><span>Anderes Datum</span><input class="inp" type="date" data-bind="date" value="'+esc(s||'')+'"></label>'+
+   '<button class="dchip'+(s===''?' on':'')+'" data-act="dset" data-m="none" aria-pressed="'+(s==='')+'">Ohne Datum</button></div>'+
+   '<p class="hint">Danach bewertest du wie gewohnt. Oben steht „Nachtrag“, bis du auf „Fertig“ tippst.</p>'+
+   '<div class="list" style="margin:12px 0 0"><button class="lrow" data-act="openNachtrag"><span class="lt">Strichliste übertragen<small>Viele Wertungen auf einmal, z. B. vom Papier · '+esc(fmtDate(cur))+'</small></span>'+IC.next+'</button></div>';
 }
 function courseSwitchSheet(){
   var cur=course(),act=state.courses.filter(function(c){return !c.archived;});
@@ -1623,7 +1651,7 @@ function closeSheet(){ui.sheet=null;$('#sheetWrap').classList.remove('open');upd
 function renderSheet(){
   var sh=ui.sheet;if(!sh)return;
   var el=$('#sheet'),st=el.scrollTop,n=$('#noteTxt'),keep=n?n.value:'';
-  el.innerHTML=sh.type==='student'?studentSheet(sh.sid):sh.type==='date'?dateSheet():sh.type==='marker'?markerSheet():sh.type==='sort'?sortSheet():sh.type==='plan'?planSheet():sh.type==='export'?exportSheet(sh.kind):sh.type==='range'?rangeSheet(sh.ctx):courseSwitchSheet();
+  el.innerHTML=sh.type==='student'?studentSheet(sh.sid):sh.type==='date'?dateSheet():sh.type==='lesson'?lessonSheet():sh.type==='export'?exportSheet():sh.type==='range'?rangeSheet(sh.ctx):courseSwitchSheet();
   var n2=$('#noteTxt');if(n2&&keep)n2.value=keep;
   el.scrollTop=st;
 }
@@ -1670,7 +1698,7 @@ function barSVG(rs,avg,cavg){
 }
 function trendHTML(evs,avg,cavg){
   var rs=evs.filter(function(e){return e.type==='rate';}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts;});
-  if(rs.length<2)return '';
+  if(rs.length<3)return '';
   var line=rs.length>=LINE_MIN,shown=rs.slice(line?-100:-30);
   var key=function(css,txt){return '<span><svg viewBox="0 0 22 8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="'+css.c+'" stroke-width="'+css.w+'" stroke-dasharray="'+css.d+'" stroke-linecap="round"/></svg>'+txt+'</span>';};
   var leg='<div class="tlegend"><span>Letzte '+shown.length+' Bewertungen, älteste links'+(line?' · oben = Note 1':'')+'</span>'+
@@ -1698,10 +1726,9 @@ function studentView(sid){
    (showCAvg()?'<div class="stat"><b>'+fmtNum(ca)+'</b><span>Ø Kurs</span></div>':'')+
    '<div class="stat"><b>'+jk.prog+'/'+jk.every+'</b><span>Joker-Punkte</span></div>'+
    '<div class="stat"><b>'+jk.avail+'</b><span>Joker verfügbar</span></div></div>'+
-   '<div class="list" style="margin-bottom:8px">'+swRow('courseAvg','Kursdurchschnitt anzeigen','Ø aller Schüler:innen des Kurses im gewählten Zeitraum',showCAvg())+'</div>'+
    '<p class="hint">Ø Tendenz: ++ = 1 … −− = 5. Orientierung, keine Zeugnisnote.</p>'+
    '<section class="vsec"><h3>Verteilung</h3>'+(st.n?RATINGS.map(function(r,i){var n=st.dist[i];return '<div class="drow"><i class="chip '+r.k+'">'+r.sym+'</i><span class="dbar"><i class="'+r.k+'" style="width:'+Math.round(n/maxN*100)+'%"></i></span><b>'+n+'</b><small>'+(st.n?Math.round(n/st.n*100):0)+' %</small></div>';}).join(''):'<p class="muted">Keine Bewertungen im Zeitraum.</p>')+'</section>'+
-   '<section class="vsec"><h3>Zeitlicher Verlauf</h3>'+(trendHTML(evs,st.avg,ca)||'<p class="muted">Zu wenige Bewertungen für einen Verlauf.</p>')+'</section>'+
+   '<section class="vsec"><h3>Zeitlicher Verlauf</h3>'+(trendHTML(evs,st.avg,ca)||'<p class="muted">Zu wenige Daten – der Verlauf erscheint ab 3 Bewertungen.</p>')+'</section>'+
    '<section class="vsec"><h3>Joker &amp; Marker</h3><div class="trow"><span>Joker-Punkte gesamt</span><b>'+jk.pts+'</b></div><div class="trow"><span>Joker eingelöst</span><b>'+jk.red+'</b></div><div class="trow"><span>Joker verfügbar</span><b>'+jk.avail+'</b></div>'+tagRows+'</section>'+
    '<section class="vsec"><h3>Notizen &amp; Bemerkungen</h3>'+(notes.length?notes.map(function(e){return '<div class="note"><small>'+fmtDate(e.date,true)+'</small><div>'+esc(e.note||'')+'</div></div>';}).join(''):'<p class="muted">Keine Notizen im Zeitraum.</p>')+'</section>'+
    '<section class="vsec"><h3>Alle Einträge ('+evs.length+')</h3>';
@@ -1712,7 +1739,7 @@ function studentView(sid){
       return '<div class="ev">'+x.chip+'<div class="tx">'+x.t+time+'</div><label class="dt" aria-label="Datum ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:18px;height:18px"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" value="'+esc(e.date)+'" data-bind="evdate" data-id="'+e.id+'"></label><button data-act="delev" data-id="'+e.id+'" aria-label="Eintrag löschen">✕</button></div>';
     }).join('');
   });
-  return html+'</section></div>';
+  return html+'</section><div class="list" style="margin-top:24px">'+swRow('courseAvg','Kursdurchschnitt anzeigen','Ø aller Schüler:innen des Kurses im gewählten Zeitraum, als Vergleich in Kennzahlen und Verlauf',showCAvg())+'</div></div>';
 }
 
 /* ───────── Vollbild: Bewertungsrunde ───────── */
@@ -1768,7 +1795,7 @@ function pickView(){
   var N=c.students.length,nr=c.students.filter(function(x){return rated.has(x.id);}).length;
   var sk=c.students.filter(function(x){return !rated.has(x.id)&&ab.indexOf(x.id)>=0;}).length,op=N-nr-sk;
   var isT=day===todayStr();
-  var head=vhead('Bewertungsrunde'+(isT?'':' · '+fmtDate(day).replace(/^\S+ /,'')),'<button class="btn text" data-act="closeView">Schließen</button>',undoBtnsHTML());
+  var head=vhead('Bewertungsrunde'+(isT?'':' · '+fmtDate(day).replace(/^\S+ /,'')),isMobile()&&!ui.focus?'':'<button class="btn text" data-act="closeView">Schließen</button>',undoBtnsHTML());
   /* Fortschritt: bewertet / abwesend / offen, gerechnet mit den Anwesenden */
   var pc=function(n){return N?(100*n/N).toFixed(2)+'%':'0%';};
   var prog='<div class="rprog" role="img" aria-label="'+nr+' bewertet, '+sk+' abwesend, '+op+' offen"><i class="pr-d" style="width:'+pc(nr)+'"></i><i class="pr-a" style="width:'+pc(sk)+'"></i></div>'+
@@ -2041,34 +2068,15 @@ function updateNt(){
   var n=ntTotal(),g=$('#ntGo');
   if(g){g.disabled=!n;g.textContent=n?'Eintragen ('+n+')':'Eintragen';}
 }
-function nachtragForm(){
-  var o=ui.nt,c=state.courses.filter(function(x){return x.id===o.cid;})[0],cols=ntCols(),courses=state.courses.filter(function(x){return !x.archived;});
-  var sts=c.students.slice().sort(function(a,b){return (a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de');});
-  if(!o.cur||!sts.some(function(s){return s.id===o.cur;}))o.cur=sts[0].id;
-  var m=o.counts[o.cur]||{};
-  return vhead('Nachtragen','<button class="btn text" data-act="closeView">Abbrechen</button>','<button class="btn sm primary" id="ntGo" data-act="ntGo" disabled>Eintragen</button>')+
-   '<div class="vbody">'+
-   '<div class="nt-ctl">'+
-     (courses.length>1?'<label class="fld"><span>Kurs</span><select data-bind="ntCourse">'+courses.map(function(x){return '<option value="'+x.id+'"'+(x.id===o.cid?' selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select></label>':'')+
-     '<label class="fld"><span>Datum (leer = ohne Datum)</span><input class="inp" type="date" data-bind="ntDate" value="'+esc(o.date)+'" style="width:160px"></label>'+
-   '</div>'+
-   '<div class="fld"><span>1. Schüler:in wählen</span><div class="ntpick"><button class="navb" data-act="ntStep" data-d="-1" aria-label="Vorherige:r">‹</button><select data-bind="ntCur" aria-label="Schüler:in">'+sts.map(function(s){return '<option value="'+s.id+'"'+(s.id===o.cur?' selected':'')+'>'+esc(fullName(s))+'</option>';}).join('')+'</select><button class="navb" data-act="ntStep" data-d="1" aria-label="Nächste:r">›</button></div></div>'+
-   '<div class="fld" style="margin-bottom:2px"><span>2. Wertungen erfassen</span></div>'+
-   '<div id="ntRows">'+cols.map(function(col){var n=m[col.k]||0;return '<div class="ntrow"><span class="nl"><i class="chip '+col.c+'">'+esc(col.l)+'</i>'+esc(col.name)+'</span><span class="nstep"><button class="nb" data-act="ntInc" data-k="'+esc(col.k)+'" data-d="-1" aria-label="'+esc(col.name)+' weniger">−</button><b class="nv'+(n?'':' zero')+'" data-k="'+esc(col.k)+'">'+n+'</b><button class="nb pl" data-act="ntInc" data-k="'+esc(col.k)+'" data-d="1" aria-label="'+esc(col.name)+' mehr">+</button></span></div>';}).join('')+'</div>'+
-   '<div class="fld" style="margin:12px 0 0"><span>3. Weiter mit der nächsten Person oder „Eintragen“</span></div>'+
-   '<div class="ntpend" id="ntPend"></div>'+
-   '</div>';
-}
 function ntPendHTML(){
   var o=ui.nt,c=state.courses.filter(function(x){return x.id===o.cid;})[0],box=$('#ntPend');if(!box||!c)return;
   var ps=c.students.filter(function(s){var m=o.counts[s.id];return m&&Object.keys(m).length;});
   box.innerHTML=ps.length?ps.map(function(s){var n=0,m=o.counts[s.id];Object.keys(m).forEach(function(k){n+=m[k];});return '<button data-act="ntJump" data-sid="'+s.id+'" class="'+(s.id===o.cur?'cur':'')+'">'+esc(fullName(s))+' · '+n+'</button>';}).join(''):'<span class="muted" style="font-size:var(--fs-s)">Noch nichts vorgemerkt.</span>';
 }
 function nachtragView(){
-  if(isMobile())return nachtragForm();
   var o=ui.nt,c=state.courses.filter(function(x){return x.id===o.cid;})[0],cols=ntCols(),courses=state.courses.filter(function(x){return !x.archived;});
   var sts=c.students.slice().sort(function(a,b){return (a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de');});
-  return vhead('Nachtragen','<button class="btn text" data-act="closeView">Abbrechen</button>','<button class="btn sm primary" id="ntGo" data-act="ntGo" disabled>Eintragen</button>')+
+  return vhead('Strichliste','<button class="btn text" data-act="closeView">Abbrechen</button>','<button class="btn sm primary" id="ntGo" data-act="ntGo" disabled>Eintragen</button>')+
    '<div class="vbody wide">'+
    '<div class="nt-ctl">'+
      (courses.length>1?'<label class="fld"><span>Kurs</span><select data-bind="ntCourse">'+courses.map(function(x){return '<option value="'+x.id+'"'+(x.id===o.cid?' selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select></label>':'')+
@@ -2087,7 +2095,7 @@ function nachtragView(){
 function openNachtrag(){
   var c=course();
   if(!c||!c.students.length){toast('Lege zuerst einen Kurs mit Schüler:innen an.');return;}
-  ui.nt={cid:c.id,date:'',counts:{},minus:false,sel:[],cur:null};
+  ui.nt={cid:c.id,date:curDate()||'',counts:{},minus:false,sel:[],cur:null};
   ui.cq.nt='';ui.copen.nt=false;
   ui.view={type:'nachtrag'};closeSheet();el_scrollTop0();renderView();updateNt();comboRender('nt');
 }
@@ -2395,7 +2403,11 @@ function importBackup(file){
 
 /* ───────── Aktionen ───────── */
 var A={
-  tab:function(el){showBars();if(el.dataset.t==='more')ui.more=null;ui.tab=el.dataset.t;if(ui.tab!=='class'){ui.stamp=null;ui.planEdit=false;ui.moveSid=null;}render();window.scrollTo(0,0);},
+  tab:function(el){
+    var tt=el.dataset.t,inPick=ui.view&&ui.view.type==='pick';
+    if(tt==='round'){if(!inPick)startPick();return;}
+    if(inPick)closeView();
+    showBars();if(el.dataset.t==='more')ui.more=null;ui.tab=el.dataset.t;if(ui.tab!=='class'){ui.stamp=null;ui.planEdit=false;ui.moveSid=null;}render();window.scrollTo(0,0);},
   moreGo:function(el){ui.more=el.dataset.m;renderMain();window.scrollTo(0,0);},
   moreBack:function(){ui.more=null;renderMain();window.scrollTo(0,0);},
   nameMode:function(el){state.settings.firstOnly=el.dataset.m==='first';save();afterChange();},
@@ -2408,6 +2420,7 @@ var A={
   today:function(){ui.selDate=null;afterChange();},
   dateSheet:function(){openSheet({type:'date'});},
   dset:function(el){ui.selDate=el.dataset.m==='none'?'':null;closeSheet();afterChange();},
+  dpick:function(el){var d=el.dataset.d;ui.selDate=d===todayStr()?null:d;closeSheet();afterChange();if(ui.selDate)toast('Nachtrag für '+fmtDate(d)+' – bewerte wie gewohnt');},
   courseSwitch:function(){openSheet({type:'course'});},
   setCourse:function(el){
     ui.sel=[];ui.planEdit=false;ui.moveSid=null;ui.order=null;
@@ -2436,17 +2449,22 @@ var A={
     if(ui.stamp){if(doStamp(ui.stamp,sid,{reason:ui.stampReason}))flash(sid);}
     else openSheet({type:'student',sid:sid});
   },
-  markerSheet:function(){openSheet({type:'marker'});},
-  sortSheet:function(){openSheet({type:'sort'});},
-  planSheet:function(){openSheet({type:'plan'});},
-  exportKind:function(el){var k=el.dataset.k;if(k==='student')pdfOpen(null,'student');else openSheet({type:'export',kind:k});},
+  lesson:function(){openSheet({type:'lesson'});},
+  searchOpen:function(){closeSheet();ui.search=true;renderMain();var i=document.querySelector('[data-bind="filter"]');if(i)i.focus();},
+  searchClose:function(){ui.search=false;ui.filter='';renderMain();},
+  viewMode:function(el){
+    var c=course();if(!c)return;var on=el.dataset.m==='plan';if(!!c.plan.on===on)return;
+    c.plan.on=on;if(on&&!c.plan.init)seatAutoFill(c);
+    ui.planEdit=false;ui.moveSid=null;save();afterChange();toast(on?'Sitzplan-Ansicht':'Listen-Ansicht',true);
+  },
+  exportOpen:function(){openSheet({type:'export'});},
   exportFmt:function(el){var k=el.dataset.k,f=el.dataset.f;closeSheet();if(f==='pdf')pdfOpen(null,k);else if(k==='log')exportLog();else exportEval();},
   planEditFromSheet:function(){closeSheet();A.planEdit();},
-  setSort:function(el){state.settings.sort=el.dataset.m;ui.order=null;save();renderMain();renderSheet();},
+  setSort:function(el){state.settings.sort=el.dataset.m;ui.order=null;save();renderMain();if(ui.sheet)renderSheet();},
   resort:function(){ui.order=null;closeSheet();renderMain();toast('Neu sortiert');},
   sheetNav:function(el){sheetNav(+el.dataset.d);},
   stamp:function(el){
-    if(ui.sheet&&ui.sheet.type==='marker')closeSheet();
+    if(ui.sheet&&ui.sheet.type==='lesson')closeSheet();
     if(ui.sel.length&&ui.tab==='class'){applySel(el.dataset.k);return;}
     ui.stamp=ui.stamp===el.dataset.k?null:el.dataset.k;if(ui.stamp!=='joker')ui.stampReason='';renderDock();
     announce(ui.stamp?'Stempel '+stampLabel(ui.stamp)+' aktiv. Namen antippen.':'Stempel beendet.');},
@@ -2550,13 +2568,6 @@ var A={
   openNachtrag:openNachtrag,
   ntGo:ntGo,
   ncell:function(el,e){ntSetCell(el.dataset.sid,el.dataset.k,ui.nt.minus?-1:1);updateNt();},
-  ntInc:function(el){ntSetCell(ui.nt.cur,el.dataset.k,+el.dataset.d);updateNt();},
-  ntStep:function(el){
-    var c=state.courses.filter(function(x){return x.id===ui.nt.cid;})[0];
-    var sts=c.students.slice().sort(function(a,b){return (a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de');});
-    var i=sts.findIndex(function(s){return s.id===ui.nt.cur;});
-    ui.nt.cur=sts[(i+(+el.dataset.d)+sts.length)%sts.length].id;renderView();updateNt();
-  },
   ntJump:function(el){ui.nt.cur=el.dataset.sid;renderView();updateNt();window.scrollTo(0,0);$('#view').scrollTop=0;},
   ntMode:function(el){ui.nt.minus=el.dataset.m==='minus';Array.prototype.forEach.call(document.querySelectorAll('[data-act=ntMode]'),function(b){b.setAttribute('aria-pressed',b===el);});},
   ntReset:function(){if(!ntTotal()||confirm('Alle Eingaben zurücksetzen?')){ui.nt.counts={};renderView();updateNt();comboRender('nt');}},
@@ -2729,7 +2740,6 @@ document.addEventListener('change',function(e){
   else if(b==='pdfSel'){var ps=ui.pdf.sel,pi=ps.indexOf(el.dataset.sid);if(el.checked&&pi<0)ps.push(el.dataset.sid);else if(!el.checked&&pi>=0)ps.splice(pi,1);var pc=$('#pdfCount');if(pc)pc.textContent='('+ps.length+' von '+pdfStudents().length+')';pdfInvalidate();}
   else if(b==='pdfFrom'||b==='pdfTo'){ui.pdf.range[b==='pdfFrom'?'from':'to']=el.value;var pt=$('#pdfRangeTxt');if(pt)pt.textContent=rangeLabel(ui.pdf.range);pdfInvalidate();}
   else if(b==='ntDate')ui.nt.date=el.value||'';
-  else if(b==='ntCur'){ui.nt.cur=el.value;renderView();updateNt();}
   else if(b==='ntCourse'){ui.nt.cid=el.value;ui.nt.counts={};ui.nt.sel=[];renderView();updateNt();comboRender('nt');}
   else if(b==='impCourse'){ui.imp.cid=el.value;updateImportPreview();}
   else if(b==='impDate'){ui.imp.date=el.value||'';updateImportPreview();}
