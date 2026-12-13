@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LessonObserver">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-version" content="2026-12-13.1">
+<meta name="app-version" content="2026-12-13.2">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
@@ -119,16 +119,17 @@ details.box>*:last-child{margin-bottom:16px}
 /* Kopf */
 #hdr{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:1px solid var(--line);transition:transform .22s ease}
 .hin{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--wrap);margin:0 auto}
-.cbtn{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;text-align:left}
+.cbtn{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;min-height:44px;text-align:left}
 .cbtn .ctx{display:flex;flex-direction:column;min-width:0}
-.ct{font-size:var(--fs-l);line-height:1.25;overflow-wrap:break-word}
-.cs{font-size:var(--fs-s);color:var(--muted)}
+.ct{font-size:var(--fs-l);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs{font-size:var(--fs-s);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbtn .ic{color:var(--muted)}
 .datechip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--shape-m);background:var(--surface);font-size:var(--fs-m);white-space:nowrap;flex:0 0 auto}
 .datechip.alt{border-color:var(--ink);background:var(--surface2)}
 .hright{display:flex;align-items:center;gap:2px;flex:0 0 auto}
 .hright .datechip{margin-left:6px}
 .hbtn{width:40px;height:44px}
+@media (max-width:399px){.hbtn{width:36px}.hright .datechip{margin-left:2px;padding:0 10px}}
 .hbtn:disabled{opacity:.3}#main{padding:16px 16px calc(var(--navh) + var(--dockh) + 24px);max-width:var(--wrap);margin:0 auto}
 body.nodock #main{padding-bottom:calc(var(--navh) + 24px)}
 
@@ -189,7 +190,7 @@ body.overlay #nav{z-index:5}
 
 /* Sitzplan */
 .pscroll{overflow-x:auto;padding-bottom:4px}
-.pgrid{display:grid;grid-template-rows:repeat(var(--nr),1fr) auto;gap:12px;min-width:calc(var(--nc)*52px);container-type:inline-size;--seat-h:clamp(56px,calc(100cqi/var(--nc)*.56),100px)}
+.pgrid{display:grid;grid-template-rows:repeat(var(--nr),1fr) auto;gap:12px;min-width:calc(var(--nc)*52px);container-type:inline-size;--seat-h:clamp(56px,min(calc(100cqi/var(--nc)*.56),var(--fit-h,100px)),100px)}
 .prow{display:grid;grid-template-columns:repeat(var(--nd),minmax(0,1fr));gap:clamp(8px,2.2cqi,22px);min-height:var(--seat-h)}
 .desk{position:relative;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:var(--shape-m);background:var(--surface2);border:1px solid var(--line)}
 .slot{min-width:0;border-radius:var(--shape-s);display:flex;flex-direction:column}
@@ -463,6 +464,33 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#ptr.spin i{animation:none}}
 
+/* Modi unterscheidbar: Stempel = gestrichelter Rahmen in Stempelfarbe, Auswahl = Häkchen, Sitzplan bearbeiten = Raster und Griff */
+#main.armed .tile{border-style:dashed;border-color:var(--stc)}
+#main.armed .tile.seat{border-width:1.5px}
+#dock.armed .dhint.on{color:var(--ink);background:color-mix(in srgb,var(--stc,var(--ink)) 10%,var(--bg));border-left:4px solid var(--stc,var(--ink));border-radius:var(--shape-m);padding:4px 6px 4px 10px}
+.tile.picked::after{content:"✓";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;line-height:18px;text-align:center}
+.tile.seat.picked::after{top:-7px;left:-5px;right:auto}
+.plan.edit{background-image:radial-gradient(var(--line2) 1px,transparent 1.4px);background-size:14px 14px;border-radius:var(--shape-l);padding:8px;outline:1px dashed var(--line3);outline-offset:-1px}
+.plan.edit .tile.seat::after{content:"⋮⋮";position:absolute;top:2px;left:4px;font-size:9px;letter-spacing:-1px;color:var(--muted);pointer-events:none}
+.banner.editbar{border-color:var(--ink);background:var(--surface)}
+/* Stempelleiste: Joker | ⋯ | Bewertungsrunde (breit, Hauptaktion) */
+.xb3{grid-template-columns:1fr 52px 1.7fr}
+.xb.more{padding:0}
+.xb.run{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.xb.run:active{opacity:.85;background:var(--ink)}
+/* Datum: anderer Tag als heute deutlich markiert */
+.datechip.alt{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+/* Fokusmodus */
+body.focus{--navh:0px}
+body.focus #nav{display:none}
+body.focus #dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.focus #hdr{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}
+.fhead{min-height:44px;gap:8px}
+.fhead .ct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Kachel-Detailstufe */
+.grid.d-detail .jst{font-size:var(--fs-xs)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
 /* Formensprache: aktive Elemente spiegeln die abgeflachte Ecke (an/aus auch ohne Farbe erkennbar) */
 .stamp.on,.xb.on,.xs.on,.act.on,.rbtn.on,.crow.on,.tcard[aria-pressed=true],.tile.picked,.tile.mv,.btn.primary[aria-pressed=true]{border-radius:var(--shape-m-on)}
 .seg button[aria-pressed=true],.nc.on,.ntpend button.cur,.copts li.hi{border-radius:var(--shape-s-on)}
@@ -477,6 +505,8 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
 /* Handy: Kopf fährt beim Scrollen ein */
 @media (max-width:699px){
   body.hide-hdr #hdr{transform:translateY(-100%)}
+  .dhint.idle{display:none}
+  .phint.deskonly{display:none}
 }
 @media (max-width:699px){
   .planbar.idle{display:none}
@@ -504,7 +534,7 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
   #dock{padding:10px 24px}
   .dmain{display:flex;align-items:center;gap:16px;max-width:1400px;margin:0 auto}
   .stamps{flex:0 0 400px;margin:0}
-  .xb3{margin:0;min-width:340px}
+  .xb3{margin:0;min-width:380px}
   .xrow{display:flex;flex-wrap:wrap;gap:8px}
   .dhint{max-width:1400px;margin:0 auto 8px}
   .kbd{display:inline}
@@ -530,6 +560,7 @@ table.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--f
 <div id="view" class="view" role="dialog" aria-modal="true"></div>
 <div id="sheetWrap"><div class="backdrop" data-act="close"></div><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="sr" class="sr-only" aria-live="polite"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 
 <script>
@@ -608,6 +639,7 @@ function normalize(s){
   s.events=(Array.isArray(s.events)?s.events:[]).filter(function(e){return e&&e.type!=='absent'&&e.type!=='late';});
   s.settings=Object.assign(d.settings,s.settings||{});
   if(!s.settings.compact){s.settings.compact=1;s.settings.cols=3;}
+  if(['kompakt','standard','detail'].indexOf(s.settings.density)<0)s.settings.density=s.settings.cols===3?'kompakt':'standard';
   if(!s.settings.uiV2){s.settings.uiV2=1;s.settings.firstOnly=true;}
   s.courses.forEach(function(c,i){
     c.color=c.color||PAL[i%PAL.length];
@@ -1004,18 +1036,42 @@ Object.assign(IC,{
   tabEval:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>',
   tabMore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M5 7h14M5 12h14M5 17h14"/></svg>'
 });
+IC.expand='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+IC.shrink='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="ic"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 var TABICON={class:'tabClass',eval:'tabEval',more:'tabMore'};
+/* Fokusmodus: blendet Navigation, Banner und Suche aus; schmale Kopfzeile mit Kurs, Datum und Rückgängig */
+function focusToggle(on){
+  ui.focus=on==null?!ui.focus:!!on;
+  document.body.classList.toggle('focus',ui.focus);
+  closeSheet();
+  if(isMobile()||NATIVE){
+    try{
+      if(ui.focus&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(function(){});
+      else if(!ui.focus&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    }catch(x){}
+  }
+  render();announce(ui.focus?'Fokusmodus an':'Fokusmodus aus');
+}
+/* Kurze Meldungen für Screenreader (Moduswechsel) */
+function announce(msg){var el=$('#sr');if(!el)return;el.textContent='';setTimeout(function(){el.textContent=msg;},30);}
 function renderHeader(){
   var c=course(),dd=curDate(),isToday=dd===todayStr();
   document.documentElement.style.setProperty('--cc',c?ccol(c):'#6A6A66');
   document.documentElement.style.setProperty('--accent',accentFor(c?ccol(c):''));
+  var dlab=isToday?'Heute':dd?'Nachtrag · '+fmtDate(dd).replace(/^\S+ /,''):'Ohne Datum';
+  var chip='<button class="datechip'+(isToday?'':' alt')+'" data-act="dateSheet" aria-label="Datum für neue Einträge: '+esc(isToday?'heute':fmtDate(dd,true))+'. Ändern">'+IC.cal+'<span>'+dlab+'</span></button>';
+  var canFocus=ui.tab==='class'&&c&&c.students.length;
+  if(ui.focus&&canFocus){
+    $('#hdr').innerHTML='<div class="hin"><span class="cbtn fhead"><i class="cdot"></i><span class="ct">'+esc(c.name)+'</span></span>'+
+      '<div class="hright">'+undoBtnsHTML()+chip+'<button class="hbtn iconbtn" data-act="focusToggle" aria-label="Fokusmodus beenden" title="Fokusmodus beenden">'+IC.shrink+'</button></div></div>';
+    return;
+  }
   $('#hdr').innerHTML='<div class="hin">'+
      '<button class="cbtn" data-act="courseSwitch" aria-label="Kurs wechseln">'+(c?'<i class="cdot"></i>':'')+
-       '<span class="ctx"><span class="ct">'+(c?esc(c.name+(c.subject?' · '+c.subject:'')):'Kein Kurs')+'</span>'+
-       '<span class="cs">'+(c?c.students.length+' Schüler:innen':'Lege unter „Mehr“ einen Kurs an')+'</span></span>'+IC.chev+
+       '<span class="ctx"><span class="ct">'+(c?esc(c.name):'Kein Kurs')+'</span>'+
+       '<span class="cs">'+(c?esc((c.subject?c.subject+' · ':'')+c.students.length+' Schüler:innen'):'Lege unter „Mehr“ einen Kurs an')+'</span></span>'+IC.chev+
      '</button>'+
-     '<div class="hright">'+undoBtnsHTML()+
-       '<button class="datechip'+(isToday?'':' alt')+'" data-act="dateSheet" aria-label="Datum für neue Einträge wählen">'+IC.cal+'<span>'+(isToday?'Heute':fmtDate(dd))+'</span></button></div>'+
+     '<div class="hright">'+undoBtnsHTML()+(canFocus?'<button class="hbtn iconbtn" data-act="focusToggle" aria-label="Fokusmodus" title="Fokusmodus: Navigation ausblenden">'+IC.expand+'</button>':'')+chip+'</div>'+
    '</div>';
 }
 function renderNav(){
@@ -1032,8 +1088,13 @@ function sortStudents(c,idx){
   var mode=state.settings.sort;
   if(mode==='first')list.sort(function(a,b){return (a.first+' '+a.last).localeCompare(b.first+' '+b.last,'de');});
   else if(mode==='long'){
+    /* Stabile Reihenfolge: einmal berechnet; neu erst bei Kurs-, Datums- oder Sortierwechsel oder „Jetzt neu sortieren“ */
+    var key=c.id+'|'+curDate(),o=ui.order,byId={};
+    list.forEach(function(s){byId[s.id]=s;});
+    if(o&&o.key===key&&o.ids.length===list.length&&o.ids.every(function(id){return byId[id];}))return o.ids.map(function(id){return byId[id];});
     var last=function(s){var m=0;(idx.get(s.id)||[]).forEach(function(e){if(e.type==='rate'&&e.ts>m)m=e.ts;});return m;};
     list.sort(function(a,b){return last(a)-last(b)||nm(a).localeCompare(nm(b),'de');});
+    ui.order={key:key,ids:list.map(function(s){return s.id;})};
   }
   else list.sort(function(a,b){return nm(a).localeCompare(nm(b),'de');});
   return list;
@@ -1046,6 +1107,12 @@ function backupDue(){
   var days=Math.floor((now-s.lastBackup)/864e5);
   return days>=7?'vor '+days+' Tagen':null;
 }
+/* Darstellung der Kacheln: kompakt (3 pro Reihe, nur Vorname), standard (2 pro Reihe), detail (dazu Joker-Fortschritt und letzte Wertung) */
+var DENS=[['kompakt','Kompakt'],['standard','Standard'],['detail','Detail']];
+function dens(){var d=state.settings.density;return d==='kompakt'||d==='detail'?d:'standard';}
+function densCols(){return dens()==='kompakt'?3:2;}
+function densName(){return DENS.filter(function(o){return o[0]===dens();})[0][1];}
+function densSeg(){return '<div class="seg" role="group" aria-label="Darstellung der Kacheln">'+DENS.map(function(o){return '<button data-act="dens" data-m="'+o[0]+'" aria-pressed="'+(dens()===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';}
 /* Anzeigenamen der Kacheln: bei „Nur Vornamen“ kürzt gleiche Vornamen auf „Tom M.“, bei gleichem Anfangsbuchstaben bleibt der volle Nachname */
 function labelMap(c){
   var m=new Map(),groups={};
@@ -1081,17 +1148,20 @@ function tileHTML(s,evs,c,dd,cols,labs,seat){
   });
   if(jN)items.push({key:'jk',ts:jTs,cls:'jk',txt:'★'+(jN>1?jN:''),n:1});
   items.sort(function(a,b){return a.ts-b.ts;});
-  var max=seat?1:cols===3?2:3,chips=[];
+  var dn=dens(),max=seat||dn==='kompakt'?1:3,chips=[];
   var hidden=Math.max(0,items.length-max),vis=items.slice(hidden);
   if(hidden)chips.push('<i class="chip more">+'+hidden+'</i>');
   vis.forEach(function(it){chips.push('<i class="chip '+it.cls+'">'+esc(it.txt)+(it.n>1?'×'+it.n:'')+'</i>');});
+  var lastAll=null;
+  if(!seat&&dn==='detail')evs.forEach(function(e){if(e.type==='rate'&&e.date&&(!lastAll||e.ts>lastAll.ts))lastAll=e;});
+  var lastT=lastAll?(lastAll.date===todayStr()&&!lastAll.bd?p2(new Date(lastAll.ts).getHours())+':'+p2(new Date(lastAll.ts).getMinutes()):fmtDate(lastAll.date).replace(/^\S+ /,'')):'';
   var label=fullName(s)+(said.length?', heute: '+said.join(', '):'')+', Joker-Punkte '+jk.prog+' von '+c.jokerEvery+(jk.avail?', '+jk.avail+' Joker verfügbar':'');
   var lab=(labs&&labs.get(s.id))||{fn:s.first||s.last,ln:s.first?s.last:''};
   var act=seat&&planEditing()?'seatTap':'tile';
   return '<button class="tile'+(seat?' seat':'')+(ui.sel.indexOf(s.id)>=0?' picked':'')+(ui.moveSid===s.id?' mv':'')+(ui.flash===s.id?' flash':'')+'" data-act="'+act+'" data-sid="'+s.id+'"'+(tc?' style="--tc:'+tc+'"':'')+' title="'+esc(fullName(s))+'" aria-label="'+esc(label)+'">'+
     '<span class="name"><span class="frow"><span class="fn">'+esc(lab.fn)+'</span>'+(jk.avail?'<span class="jb" aria-hidden="true">★ '+jk.avail+'</span>':'')+'</span>'+
-    (!seat&&lab.ln?'<span class="ln">'+esc(lab.ln)+'</span>':'')+'</span>'+
-    '<span class="chips">'+chips.join('')+(seat?'':'<span class="jst" aria-hidden="true">★ '+jk.prog+'/'+c.jokerEvery+'</span>')+'</span>'+
+    (!seat&&lab.ln&&dn!=='kompakt'?'<span class="ln">'+esc(lab.ln)+'</span>':'')+'</span>'+
+    '<span class="chips">'+chips.join('')+(seat||dn!=='detail'?'':'<span class="jst" aria-hidden="true">★ '+jk.prog+'/'+c.jokerEvery+(lastT?' · '+lastT:'')+'</span>')+'</span>'+
   '</button>';
 }
 function nameMatch(toks,s){
@@ -1136,28 +1206,29 @@ function planBody(c,idx,dd){
 function refreshGrid(){
   var c=course();if(!c)return;
   var g=$('#grid'),pl=$('#plan');
-  if(g)g.innerHTML=tilesHTML(c,idxFor(c.id),curDate(),state.settings.cols===3?3:2);
-  else if(pl)pl.innerHTML=planBody(c,idxFor(c.id),curDate());
+  if(g)g.innerHTML=tilesHTML(c,idxFor(c.id),curDate(),densCols());
+  else if(pl){pl.innerHTML=planBody(c,idxFor(c.id),curDate());fitPlan();}
 }
 function classHTML(){
   var c=course();
   if(!c)return emptyHTML('Noch kein Kurs','Lege deinen ersten Kurs an und füge die Schüler:innen hinzu.','Kurs anlegen','newCourse');
   if(!c.students.length)return emptyHTML('Noch keine Schüler:innen','Füge Namen einzeln hinzu oder kopiere eine ganze Liste hinein.','Schüler:innen hinzufügen','editCourse',c.id);
-  var idx=idxFor(c.id),dd=curDate(),cols=state.settings.cols===3?3:2;
+  var idx=idxFor(c.id),dd=curDate(),cols=densCols();
   var html='';
   if(!storageOK)html+='<div class="banner warn"><b>Speichern nicht möglich.</b><span>Der Browser erlaubt hier keinen lokalen Speicher (z. B. privater Modus). Alle Eingaben gehen beim Schließen verloren – sichere sie deshalb regelmäßig unter „Mehr“.</span></div>';
-  if(installEvt&&!isStandalone()&&!(state.settings.installSnooze&&Date.now()<state.settings.installSnooze))html+='<div class="banner"><span><b>Als App installieren:</b> eigenes Symbol, Vollbild, läuft auch offline.</span><div class="row"><button class="btn sm" data-act="install">Installieren</button><button class="btn sm text" data-act="installLater">Später</button></div></div>';
+  if(!ui.focus&&installEvt&&!isStandalone()&&!(state.settings.installSnooze&&Date.now()<state.settings.installSnooze))html+='<div class="banner"><span><b>Als App installieren:</b> eigenes Symbol, Vollbild, läuft auch offline.</span><div class="row"><button class="btn sm" data-act="install">Installieren</button><button class="btn sm text" data-act="installLater">Später</button></div></div>';
   var due=backupDue();
-  if(due)html+='<div class="banner"><span>Letzte Sicherung: <b>'+due+'</b>. Bitte als Datei sichern – die automatischen Sicherungen liegen im selben Browser-Speicher.</span><div class="row"><button class="btn sm" data-act="backupNow">Jetzt sichern</button><button class="btn sm text" data-act="snooze">Später</button></div></div>';
+  if(due&&!ui.focus)html+='<div class="banner"><span>Letzte Sicherung: <b>'+due+'</b>. Bitte als Datei sichern – die automatischen Sicherungen liegen im selben Browser-Speicher.</span><div class="row"><button class="btn sm" data-act="backupNow">Jetzt sichern</button><button class="btn sm text" data-act="snooze">Später</button></div></div>';
   if(dd!==todayStr())html+='<div class="banner"><span>'+(dd?'Neue Einträge gelten für <b>'+fmtDate(dd,true)+'</b>.':'<b>Nachtragen:</b> Neue Einträge bekommen kein Datum.')+'</span><button class="btn sm" data-act="dset" data-m="today">Zurück zu heute</button></div>';
-  html+='<div class="fbar"><label class="fsearch">'+IC.search+'<input type="search" data-bind="filter" placeholder="Schüler suchen …" value="'+esc(ui.filter)+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Schüler suchen"></label>'+
+  if(!ui.focus)html+='<div class="fbar"><label class="fsearch">'+IC.search+'<input type="search" data-bind="filter" placeholder="Schüler suchen …" value="'+esc(ui.filter)+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Schüler suchen"></label>'+
     '<button class="sortbtn" data-act="sortSheet" aria-label="Sortierung und Ansicht">'+IC.sort+'</button></div>';
   var fo='<label class="fo"><input type="checkbox" class="sw" data-bind="firstOnly"'+(state.settings.firstOnly?' checked':'')+'><span>Nur Vornamen</span></label>';
   if(c.plan.on){
     var ed=planEditing();
     html+='<div class="tbar planbar'+(ed?'':' idle')+'">'+(ed?'<button class="btn primary deskonly" data-act="planEdit" aria-pressed="true">Fertig</button>':'<button class="sortbtn deskonly" data-act="planSheet" aria-label="Sitzplan-Menü" aria-haspopup="dialog">'+IC.dots+'</button>')+
-      (ed?'<span class="muted phint">Schüler:innen ziehen oder antippen und dann den Zielplatz antippen.</span>':'')+
+      (ed?'<span class="muted phint deskonly">Schüler:innen ziehen oder antippen und dann den Zielplatz antippen.</span>':'')+
       '<span class="deskonly">'+fo+'</span>'+(ed?'':'<div class="selbar">'+comboHTML('class')+'</div>')+'</div>';
+    if(ed)html+='<div class="banner editbar" role="status"><span><b>Sitzplan bearbeiten</b> – Bewerten ist aus. Schüler:in ziehen oder antippen, dann den Zielplatz antippen.</span></div>';
     html+='<div id="plan" class="plan'+(ed?' edit':'')+'">'+planBody(c,idx,dd)+'</div>';
     html+=ed?'<button class="btn primary planfab" data-act="planEdit" aria-pressed="true">Fertig</button>':'<button class="planfab dots" data-act="planSheet" aria-label="Sitzplan-Menü" aria-haspopup="dialog">'+IC.dots+'</button>';
     return html;
@@ -1166,8 +1237,8 @@ function classHTML(){
     [['name','Nachname'],['first','Vorname'],['long','Länger nicht bewertet']].map(function(o){return '<option value="'+o[0]+'"'+(state.settings.sort===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+
     '</select></label>'+
     '<button class="btn" data-act="openNachtrag">Nachtragen</button>'+fo+'<div class="selbar">'+comboHTML('class')+'</div>'+
-    '<div class="seg" role="group" aria-label="Kacheln pro Reihe"><button data-act="cols" data-n="2" aria-pressed="'+(cols===2)+'">2</button><button data-act="cols" data-n="3" aria-pressed="'+(cols===3)+'">3</button></div></div>';
-  html+='<div id="grid" class="grid'+(cols===3?' c3':'')+'" style="--cols:'+cols+'">'+tilesHTML(c,idx,dd,cols)+'</div>';
+    densSeg()+'</div>';
+  html+='<div id="grid" class="grid d-'+dens()+(cols===3?' c3':'')+'" style="--cols:'+cols+'">'+tilesHTML(c,idx,dd,cols)+'</div>';
   return html;
 }
 
@@ -1180,10 +1251,12 @@ function stampLabel(k){
   var t=state.settings.tags.filter(function(x){return 'tag:'+x.id===k;})[0];
   return t?t.name:k;
 }
+function stampColor(k){if(!k)return '';if(/^(r2|r1|r0|rm1|rm2)$/.test(k))return 'var(--'+k+')';return k==='joker'?'var(--joker)':'var(--ink)';}
 function dockVisible(){return ui.tab==='class'&&!!course()&&course().students.length>0&&!planEditing();}
 function renderDock(){
   var dock=$('#dock');
-  var vis=dockVisible();
+  var vis=dockVisible(),m=$('#main'),armed=vis&&!!ui.stamp&&!ui.sel.length;
+  m.classList.toggle('armed',armed);m.style.setProperty('--stc',armed?stampColor(ui.stamp):'');
   document.body.classList.toggle('nodock',!vis);
   if(!vis){dock.innerHTML='';document.documentElement.style.setProperty('--dockh','0px');return;}
   var reasons=state.settings.jokerReasons.filter(Boolean);
@@ -1191,17 +1264,17 @@ function renderDock(){
   if(ui.sel.length){
     hint='<span class="hl"><b>'+ui.sel.length+' ausgewählt</b> · Wertung wählen – gilt für alle</span><button class="stop" data-act="selClear">Leeren</button>';
   }else if(ui.stamp){
-    hint='<span class="hl"><b>'+esc(stampLabel(ui.stamp))+'</b>'+(ui.stamp==='joker'?'':' · Namen antippen')+'</span>';
+    hint='<span class="hl"><b>'+esc(stampLabel(ui.stamp))+'</b> – '+(ui.stamp==='joker'?'Grund wählen, ':'')+'Namen antippen</span>';
     if(ui.stamp==='joker'&&reasons.length)hint+='<select data-bind="stampReason" aria-label="Grund"><option value="">ohne Grund</option>'+reasons.map(function(r){return '<option'+(ui.stampReason===r?' selected':'')+'>'+esc(r)+'</option>';}).join('')+'</select>';
     hint+='<button class="stop" data-act="stampOff">Beenden</button>';
-  }else hint='<span class="hl">Wertung wählen → Schüler antippen<span class="kbd"> · Tasten: 1–5 Wertung, J Joker, Z Heutige Bewertung, / Namen suchen, Esc beenden</span></span>';
+  }else hint='<span class="hl">Wertung wählen → Schüler antippen<span class="kbd"> · Tasten: 1–5 Wertung, J Joker, Z Bewertungsrunde, / Namen suchen, Esc beenden</span></span>';
   dock.className=ui.stamp&&!ui.sel.length?'armed':'';
-  dock.innerHTML='<div class="dhint">'+hint+'</div>'+
+  dock.innerHTML='<div class="dhint'+(ui.stamp||ui.sel.length?' on':' idle')+'">'+hint+'</div>'+
     '<div class="dmain"><div class="stamps">'+RATINGS.map(function(r,i){return '<button class="stamp '+r.k+(ui.stamp===r.k?' on':'')+'" data-act="stamp" data-k="'+r.k+'" aria-pressed="'+(ui.stamp===r.k)+'" aria-label="'+r.name+'" title="'+r.name+' (Taste '+(i+1)+')">'+r.sym+'</button>';}).join('')+'</div>'+
     '<div class="xb3">'+
       '<button class="xb joker'+(ui.stamp==='joker'?' on':'')+'" data-act="stamp" data-k="joker" aria-pressed="'+(ui.stamp==='joker')+'"><span aria-hidden="true">★</span> Joker</button>'+
-      '<button class="xb'+(isTag?' on':'')+'" data-act="markerSheet" aria-haspopup="dialog">'+IC.tag+' Marker</button>'+
-      '<button class="xb" data-act="pick">'+DIE+' Heute bewerten</button>'+
+      '<button class="xb more'+(isTag?' on':'')+'" data-act="markerSheet" aria-haspopup="dialog" aria-label="Marker, Nachtragen und mehr" title="Marker, Nachtragen und mehr">'+(isTag?IC.tag:IC.dots)+'</button>'+
+      '<button class="xb run" data-act="pick">'+DIE+' Bewertungsrunde</button>'+
     '</div>'+
     '<div class="xrow">'+state.settings.tags.map(function(t){var k='tag:'+t.id;return '<button class="xs'+(ui.stamp===k?' on':'')+'" data-act="stamp" data-k="'+k+'" aria-pressed="'+(ui.stamp===k)+'">'+esc(t.name)+'</button>';}).join('')+'</div></div>';
   document.documentElement.style.setProperty('--dockh',dock.offsetHeight+'px');
@@ -1337,7 +1410,7 @@ function coursesHTML(){
 function moreMenu(){
   var s=state.settings,n=state.courses.filter(function(c){return !c.archived;}).length;
   var sub={courses:n+(n===1?' Kurs':' Kurse'),
-    display:(s.firstOnly?'Nur Vorname':'Vor- und Nachname')+' · '+(s.cols===3?3:2)+' Kacheln pro Reihe',
+    display:(s.firstOnly?'Nur Vorname':'Vor- und Nachname')+' · Kacheln '+densName(),
     joker:s.jokerReasons.filter(Boolean).length+' Gründe · '+s.tags.length+' Marker',
     terms:'1. und 2. Halbjahr',data:backupText(),
     app:isStandalone()?'Als App installiert':'Installation und Hinweise'};
@@ -1347,10 +1420,9 @@ function moreSub(m){
   var s=state.settings,tm=terms(),html='';
   if(m==='courses')return coursesHTML();
   if(m==='display'){
-    var cols=s.cols===3?3:2;
     html+='<div class="sect"><h3>Namen auf den Kacheln</h3><div class="seg" role="group"><button data-act="nameMode" data-m="first" aria-pressed="'+(!!s.firstOnly)+'">Nur Vorname</button><button data-act="nameMode" data-m="full" aria-pressed="'+(!s.firstOnly)+'">Vor- und Nachname</button></div>'+
       '<p class="hint" style="margin-top:8px">Gleiche Vornamen werden mit dem Anfangsbuchstaben des Nachnamens ergänzt (Tom M.). Lange Namen brechen um.</p></div>'+
-      '<div class="sect"><h3>Kacheln pro Reihe</h3><div class="seg" role="group"><button data-act="cols" data-n="2" aria-pressed="'+(cols===2)+'">2</button><button data-act="cols" data-n="3" aria-pressed="'+(cols===3)+'">3</button></div><p class="hint" style="margin-top:8px">Am PC bestimmt die Zahl die Kachelgröße.</p></div>'+
+      '<div class="sect"><h3>Kacheln</h3>'+densSeg()+'<p class="hint" style="margin-top:8px">Kompakt: 3 pro Reihe, nur Vorname, ein Eintrag. Standard: 2 pro Reihe. Detail: zusätzlich Joker-Fortschritt und letzte Wertung.</p></div>'+
       '<div class="sect"><h3>Sortierung</h3><div class="list">'+[['name','Nachname'],['first','Vorname'],['long','Länger nicht bewertet']].map(function(o){return '<button class="lrow" data-act="setSort" data-m="'+o[0]+'"><span class="lt">'+o[1]+'</span>'+(s.sort===o[0]?IC.check:'')+'</button>';}).join('')+'</div></div>'+
       '<div class="sect"><h3>Verhalten</h3><div class="list">'+
       swRow('closeAfter','Fenster nach einer Aktion schließen','Schnellster Ablauf: Kachel, Bewertung, fertig.',s.closeAfter)+
@@ -1417,7 +1489,18 @@ function renderMain(){
   if(ui.tab==='more'&&ui.more==='data')snapListHTML();
   if(ui.tab==='class'){comboRender('class');if(ui.focusCombo){var ci=$('.cin[data-ctx="class"]');if(ci&&ci.offsetParent)ci.focus();ui.focusCombo=false;}}
 }
-function render(){renderHeader();renderNav();renderMain();renderDock();}
+function render(){renderHeader();renderNav();renderMain();renderDock();fitPlan();}
+/* Sitzplan: Platzhöhe aus der freien Bildschirmhöhe (Kopf, Stempelleiste, Navigation abgezogen), 48–100 px */
+function fitPlan(){
+  var g=$('#plan .pgrid');if(!g)return;
+  var c=course(),rows=c&&c.plan?c.plan.rows:4;
+  var top=g.getBoundingClientRect().top+window.scrollY;
+  var nav=ui.focus?0:(($('#nav')||{}).offsetHeight||0),dock=($('#dock')||{}).offsetHeight||0;
+  var avail=window.innerHeight-top-dock-nav-52-rows*12;
+  var h=Math.max(56,Math.min(100,Math.floor(avail/rows)));
+  document.documentElement.style.setProperty('--fit-h',h+'px');
+}
+var fitT=0;window.addEventListener('resize',function(){clearTimeout(fitT);fitT=setTimeout(fitPlan,120);});
 function afterChange(){
   render();
   if(ui.sheet)renderSheet();
@@ -1471,15 +1554,18 @@ function studentSheet(sid){
 }
 function markerSheet(){
   var tags=state.settings.tags;
-  return shHead('Marker wählen')+
-    (tags.length?'<p class="hint">Marker auswählen, dann die Schüler:innen antippen.</p><div class="mgrid">'+tags.map(function(t){return '<button class="act" data-act="stamp" data-k="tag:'+t.id+'">'+esc(t.name)+(t.short?' <small>'+esc(t.short)+'</small>':'')+'</button>';}).join('')+'</div>':'<p class="hint">Noch keine Marker. Lege sie unter Mehr → Joker &amp; Marker an.</p>');
+  return shHead('Marker und mehr')+
+    '<h3>Marker</h3>'+(tags.length?'<p class="hint">Marker auswählen, dann die Schüler:innen antippen.</p><div class="mgrid">'+tags.map(function(t){var k='tag:'+t.id;return '<button class="act'+(ui.stamp===k?' on':'')+'" data-act="stamp" data-k="'+k+'" aria-pressed="'+(ui.stamp===k)+'">'+esc(t.name)+(t.short?' <small>'+esc(t.short)+'</small>':'')+'</button>';}).join('')+'</div>':'<p class="hint">Noch keine Marker. Lege sie unter Mehr → Joker &amp; Marker an.</p>')+
+    '<div class="list" style="margin:20px 0 0"><button class="lrow" data-act="openNachtrag"><span class="lt">Mehrere nachtragen<small>Wertungen für frühere Tage in einer Liste erfassen</small></span>'+IC.next+'</button>'+
+    '<button class="lrow" data-act="focusToggle"><span class="lt">'+(ui.focus?'Fokusmodus beenden':'Fokusmodus')+'<small>Navigation und Kopfzeile ausblenden</small></span>'+IC.next+'</button></div>';
 }
 function sortSheet(){
-  var cols=state.settings.cols===3?3:2,cc=course(),plan=!!(cc&&cc.plan&&cc.plan.on),s=state.settings;
+  var cc=course(),plan=!!(cc&&cc.plan&&cc.plan.on),s=state.settings;
   return shHead('Ansicht')+
-    (plan?'<p class="hint" style="margin-bottom:16px">Im Sitzplan gelten Sortierung und Kacheln pro Reihe nicht – sie wirken nur in der Liste.</p>':
+    (plan?'<p class="hint" style="margin-bottom:16px">Im Sitzplan gelten Sortierung und Kacheldarstellung nicht – sie wirken nur in der Liste.</p>':
     '<div class="sec" style="margin-top:0"><h3>Sortieren nach</h3><div class="list" style="margin-bottom:0">'+[['name','Nachname'],['first','Vorname'],['long','Länger nicht bewertet']].map(function(o){return '<button class="lrow" data-act="setSort" data-m="'+o[0]+'"><span class="lt">'+o[1]+'</span>'+(s.sort===o[0]?IC.check:'')+'</button>';}).join('')+'</div></div>'+
-    '<div class="sec"><h3>Kacheln pro Reihe</h3><div class="seg" role="group"><button data-act="cols" data-n="2" aria-pressed="'+(cols===2)+'">2</button><button data-act="cols" data-n="3" aria-pressed="'+(cols===3)+'">3 (kompakt)</button></div></div>')+
+    (s.sort==='long'?'<button class="btn block" data-act="resort" style="margin-top:8px">Jetzt neu sortieren</button><p class="hint" style="margin-top:6px">Die Reihenfolge bleibt während der Stunde stehen, damit nichts springt.</p>':'')+
+    '<div class="sec"><h3>Kacheln</h3>'+densSeg()+'</div>')+
     '<div class="sec"><h3>Namen</h3><div class="seg" role="group"><button data-act="nameMode" data-m="first" aria-pressed="'+(!!s.firstOnly)+'">Nur Vorname</button><button data-act="nameMode" data-m="full" aria-pressed="'+(!s.firstOnly)+'">Vor- und Nachname</button></div></div>'+
     '<div class="sec"><button class="btn block" data-act="openNachtrag">Daten nachtragen</button></div>';
 }
@@ -1501,7 +1587,8 @@ function dateSheet(){
    '<div class="mgrid"><button class="act'+(s==null?' on':'')+'" data-act="dset" data-m="today">Heute<br><small>'+fmtDate(todayStr())+'</small></button>'+
    '<button class="act'+(s===''?' on':'')+'" data-act="dset" data-m="none">Ohne Datum<br><small>Nachtragen</small></button></div>'+
    '<label class="fld" style="margin-top:20px"><span>Anderes Datum</span><input class="inp" type="date" data-bind="date" value="'+esc(s||'')+'"></label>'+
-   '<p class="hint">Neue Einträge bekommen automatisch das heutige Datum. „Ohne Datum“ ist zum Nachtragen alter Daten gedacht. Das Datum lässt sich später im Verlauf der Person ergänzen.</p>';
+   '<p class="hint">Neue Einträge bekommen automatisch das heutige Datum. „Ohne Datum“ ist zum Nachtragen alter Daten gedacht. Das Datum lässt sich später im Verlauf der Person ergänzen.</p>'+
+   '<div class="list" style="margin:16px 0 0"><button class="lrow" data-act="openNachtrag"><span class="lt">Mehrere nachtragen …<small>Wertungen für frühere Tage in einer Liste erfassen</small></span>'+IC.next+'</button></div>';
 }
 function courseSwitchSheet(){
   var cur=course(),act=state.courses.filter(function(c){return !c.archived;});
@@ -2289,7 +2376,7 @@ var A={
   dset:function(el){ui.selDate=el.dataset.m==='none'?'':null;closeSheet();afterChange();},
   courseSwitch:function(){openSheet({type:'course'});},
   setCourse:function(el){
-    ui.sel=[];ui.planEdit=false;ui.moveSid=null;
+    ui.sel=[];ui.planEdit=false;ui.moveSid=null;ui.order=null;
     state.settings.activeCourse=el.dataset.id;save();ui.stamp=null;closeSheet();
     if(el.dataset.go)ui.tab='class';
     render();window.scrollTo(0,0);
@@ -2321,14 +2408,17 @@ var A={
   exportKind:function(el){var k=el.dataset.k;if(k==='student')pdfOpen(null,'student');else openSheet({type:'export',kind:k});},
   exportFmt:function(el){var k=el.dataset.k,f=el.dataset.f;closeSheet();if(f==='pdf')pdfOpen(null,k);else if(k==='log')exportLog();else exportEval();},
   planEditFromSheet:function(){closeSheet();A.planEdit();},
-  setSort:function(el){state.settings.sort=el.dataset.m;save();renderMain();renderSheet();},
+  setSort:function(el){state.settings.sort=el.dataset.m;ui.order=null;save();renderMain();renderSheet();},
+  resort:function(){ui.order=null;closeSheet();renderMain();toast('Neu sortiert');},
   sheetNav:function(el){sheetNav(+el.dataset.d);},
   stamp:function(el){
     if(ui.sheet&&ui.sheet.type==='marker')closeSheet();
     if(ui.sel.length&&ui.tab==='class'){applySel(el.dataset.k);return;}
-    ui.stamp=ui.stamp===el.dataset.k?null:el.dataset.k;if(ui.stamp!=='joker')ui.stampReason='';renderDock();},
-  stampOff:function(){ui.stamp=null;ui.stampReason='';renderDock();},
-  cols:function(el){state.settings.cols=+el.dataset.n===3?3:2;save();afterChange();},
+    ui.stamp=ui.stamp===el.dataset.k?null:el.dataset.k;if(ui.stamp!=='joker')ui.stampReason='';renderDock();
+    announce(ui.stamp?'Stempel '+stampLabel(ui.stamp)+' aktiv. Namen antippen.':'Stempel beendet.');},
+  stampOff:function(){ui.stamp=null;ui.stampReason='';renderDock();announce('Stempel beendet.');},
+  focusToggle:function(){focusToggle();},
+  dens:function(el){var d=el.dataset.m;state.settings.density=d;state.settings.cols=d==='kompakt'?3:2;save();afterChange();},
   close:function(){closeSheet();},
   undo:function(){var f=toast.undo;if(f){toast.undo=null;$('#toast').className='';if(toast.custom)f();else undoStep();}},
   hundo:undoStep,
@@ -2566,7 +2656,7 @@ document.addEventListener('keydown',function(e){
     if(kl==='z'&&!e.shiftKey){e.preventDefault();undoStep();return;}
     if(kl==='y'||(kl==='z'&&e.shiftKey)){e.preventDefault();redoStep();return;}
   }
-  if(e.key==='Escape'){if(ui.sheet)closeSheet();else if(ui.view){if(['course','import','nachtrag','pdf'].indexOf(ui.view.type)<0)closeView();}else if(ui.sel.length)selClear('class');else if(ui.stamp)A.stampOff();return;}
+  if(e.key==='Escape'){if(ui.sheet)closeSheet();else if(ui.view){if(['course','import','nachtrag','pdf'].indexOf(ui.view.type)<0)closeView();}else if(ui.sel.length)selClear('class');else if(ui.stamp)A.stampOff();else if(ui.focus)focusToggle(false);return;}
   if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&ui.tab==='class'&&!ui.sheet&&!ui.view&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'')&&dockVisible()){
     var kk={'1':'r2','2':'r1','3':'r0','4':'rm1','5':'rm2',j:'joker'}[e.key.toLowerCase()];
     if(e.key==='/'){var ci=$('.cin[data-ctx="class"]');if(ci&&ci.offsetParent){e.preventDefault();ci.focus();}}
@@ -2597,7 +2687,7 @@ document.addEventListener('change',function(e){
   if(!b)return;
   if(b==='date'){if(!el.value)return;ui.selDate=el.value===todayStr()?null:el.value;closeSheet();afterChange();}
   else if(b==='filter'){}
-  else if(b==='sort'){state.settings.sort=el.value;save();renderMain();}
+  else if(b==='sort'){state.settings.sort=el.value;ui.order=null;save();renderMain();}
   else if(b==='evdate')setEventDate(el.dataset.id,el.value);
   else if(b==='pdfCourse'){ui.pdf.cid=el.value;ui.pdf.sel=[];pdfRevoke();renderView();}
   else if(b==='pdfOpt'){ui.pdf.opt[el.dataset.k]=el.checked?1:0;pdfInvalidate();}
@@ -2703,6 +2793,8 @@ function handleBack(){
   }
   if(ui.sel.length){selClear('class');return true;}
   if(ui.stamp){A.stampOff();return true;}
+  if(planEditing()){A.planEdit();return true;}
+  if(ui.focus){focusToggle(false);return true;}
   if(ui.tab==='more'&&ui.more){ui.more=null;renderMain();window.scrollTo(0,0);return true;}
   if(ui.tab!=='class'){ui.tab='class';showBars();render();window.scrollTo(0,0);return true;}
   return false;
